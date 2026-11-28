@@ -1,7 +1,7 @@
 "use client";
 
 import { finderCounts, type Finder } from "@floc/core/trip/explore/finder/finder";
-import { firstSort, rankTrips, type FinderSort } from "@floc/core/trip/explore/finder/finder-rank";
+import { firstSort, steadyRows, type FinderSort } from "@floc/core/trip/explore/finder/finder-rank";
 import { finderPills } from "@floc/core/trip/explore/finder/finder-words";
 import { seasonPicks } from "@floc/core/trip/explore/finder/season-picks";
 import type { Fits } from "@floc/core/trip/explore/fit/listing-fit";
@@ -42,15 +42,18 @@ export function ExploreFinder({
   const rates = useListingRates();
   const saved = useSavedTrips().ids;
   const [sort, setSort] = useState<FinderSort>(firstSort(fit !== null));
+  const now = useMemo(() => ({ saved, figures: fit }), [saved, fit]);
+  const [placed, setPlaced] = useState(now);
   const [sheet, setSheet] = useState(false);
   const pendingSave = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const picks = useMemo(() => seasonPicks(PRESET_TRIPS, season).map((t) => t.id), [season]);
-  const rows = useMemo(() => rankTrips(PRESET_TRIPS, finder, sort, saved, picks, fit), [finder, sort, saved, picks, fit]);
+  const rows = useMemo(() => steadyRows(PRESET_TRIPS, finder, sort, placed, now, picks), [finder, sort, placed, now, picks]);
   const counts = useMemo(() => finderCounts(PRESET_TRIPS, finder), [finder]);
 
   const change = (next: Finder) => {
     setFinder(next);
+    setPlaced(now);
     if (!signedIn) return;
     clearTimeout(pendingSave.current);
     pendingSave.current = setTimeout(() => void rememberFinder(next), 400);
@@ -82,7 +85,14 @@ export function ExploreFinder({
               className="w-full bg-transparent text-sm outline-none placeholder:text-ink-faint"
             />
           </label>
-          <SortPicker sort={sort} matched={fit !== null} onSort={setSort} />
+          <SortPicker
+            sort={sort}
+            matched={fit !== null}
+            onSort={(next) => {
+              setSort(next);
+              setPlaced(now);
+            }}
+          />
         </div>
       </div>
       <div className="grid items-start gap-7 lg:grid-cols-[17.5rem_minmax(0,1fr)]">
