@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { PRESET_TRIPS, type PresetTrip } from "../preset-trips";
 import { EMPTY_FINDER, type Finder } from "./finder";
-import { finderSorts, firstSort, rankTrips, sortFor, sortLabel } from "./finder-rank";
+import { finderSorts, firstSort, rankTrips, sortFor, sortLabel, steadyRows } from "./finder-rank";
 
 const listing = (id: string, over: Partial<PresetTrip>): PresetTrip => ({
   ...PRESET_TRIPS[0],
@@ -100,6 +100,31 @@ describe("rankTrips", () => {
     expect(sortLabel("fit")).toBe("Best match first");
     expect(sortLabel("match")).toBe("Saved first");
     expect(sortLabel("cheap")).toBe("Price, low to high");
+  });
+});
+
+describe("steadyRows", () => {
+  const before = { saved: new Set<string>(), figures: { food: 40, walk: 90, both: 70 } };
+
+  it("keeps every listing in its place when a save lifts a figure", () => {
+    const now = { saved: new Set(["food"]), figures: { food: 95, walk: 88, both: 72 } };
+    const rows = steadyRows(ALL, EMPTY_FINDER, "fit", before, now);
+    expect(ids(rows)).toEqual(["walk", "both", "food"]);
+  });
+
+  it("shows the figures as they are now", () => {
+    const now = { saved: new Set(["food"]), figures: { food: 95, walk: 88, both: 72 } };
+    expect(steadyRows(ALL, EMPTY_FINDER, "fit", before, now).map((r) => r.fit)).toEqual([88, 72, 95]);
+  });
+
+  it("keeps a new save in its place in the saved order", () => {
+    const now = { saved: new Set(["both"]), figures: before.figures };
+    expect(ids(steadyRows(ALL, EMPTY_FINDER, "match", before, now))).toEqual(ids(rankTrips(ALL, EMPTY_FINDER, "match")));
+  });
+
+  it("shows a figure that first appears with a save", () => {
+    const rows = steadyRows(ALL, EMPTY_FINDER, "match", { saved: new Set(), figures: null }, { saved: new Set(["food"]), figures: { food: 80 } });
+    expect(rows.find((r) => r.trip.id === "food")?.fit).toBe(80);
   });
 });
 
