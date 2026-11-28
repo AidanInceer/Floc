@@ -79,3 +79,16 @@ export function rankTrips(
     })
     .sort((a, b) => order(a, b) || a.trip.title.localeCompare(b.trip.title, "en-GB"));
 }
+
+export type RankBasis = { saved: ReadonlySet<string>; figures: Fits | null };
+
+export function steadyRows(
+  trips: readonly PresetTrip[],
+  f: Finder,
+  sort: FinderSort,
+  placed: RankBasis,
+  now: RankBasis,
+  picks: readonly string[] = [],
+): Ranked[] {
+  return rankTrips(trips, f, sort, placed.saved, picks, placed.figures).map((row) => ({ ...row, fit: now.figures?.[row.trip.id] ?? null }));
+}
