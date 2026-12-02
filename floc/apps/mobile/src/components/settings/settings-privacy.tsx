@@ -64,9 +64,13 @@ function Tick({ on, label, onPress }: { on: boolean; label: string; onPress: () 
 export function SettingsPrivacy({
   privacy,
   onChange,
+  styleInGroupIdeas,
+  onStyleInGroupIdeas,
 }: {
   privacy: Privacy;
   onChange: (next: Privacy) => void;
+  styleInGroupIdeas: boolean;
+  onStyleInGroupIdeas: (next: boolean) => void;
 }) {
   const { c } = useTheme();
   const rule = { borderColor: c.rule, borderBottomWidth: StyleSheet.hairlineWidth };
@@ -122,6 +126,13 @@ export function SettingsPrivacy({
         label="Only my latest past trip"
         value={privacy.pastTripsShow === "latest"}
         onChange={(latest) => onChange({ ...privacy, pastTripsShow: latest ? "latest" : "all" })}
+      />
+
+      <Toggle
+        label="Friends’ trip ideas"
+        hint="A friend with you in a group can ask Floc for trips that fit the group. Your travel style counts; nothing shows what you like."
+        value={styleInGroupIdeas}
+        onChange={onStyleInGroupIdeas}
       />
     </View>
   );
