@@ -1,19 +1,16 @@
 "use client";
 
-import { useState } from "react";
 import { START_PLACE_LENGTH, START_PLACES_CAP } from "@floc/core/trip/start/start-steps";
 
 import { CrossIcon, PlusIcon } from "@/components/system/icons";
 import { Button, Field, Input, cx, iconButtonClass } from "@/components/system/ui";
+import { addPlace } from "@/lib/forms/save-result";
 
-export function StartPlaces({ places, onChange }: { places: string[]; onChange: (places: string[]) => void }) {
-  const [text, setText] = useState("");
+export function StartPlaces({ places, onChange, text, onText }: { places: string[]; onChange: (places: string[]) => void; text: string; onText: (text: string) => void }) {
   const full = places.length >= START_PLACES_CAP;
   const add = () => {
-    const place = text.trim();
-    if (!place || full || places.some((p) => p.toLowerCase() === place.toLowerCase())) return setText("");
-    onChange([...places, place]);
-    setText("");
+    onChange(addPlace(places, text, START_PLACES_CAP));
+    onText("");
   };
   return (
     <div className="grid gap-3">
@@ -37,7 +34,7 @@ export function StartPlaces({ places, onChange }: { places: string[]; onChange: 
               value={text}
               maxLength={START_PLACE_LENGTH}
               autoComplete="off"
-              onChange={(event) => setText(event.target.value)}
+              onChange={(event) => onText(event.target.value)}
               onKeyDown={(event) => {
                 if (event.key !== "Enter") return;
                 event.preventDefault();

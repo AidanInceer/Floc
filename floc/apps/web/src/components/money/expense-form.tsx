@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ActionState } from "@/app/trip/[id]/money/actions";
 import {
@@ -33,7 +33,7 @@ import {
   Textarea,
   cx,
 } from "@/components/system/ui";
-import { SubmitButton, useSheetClose } from "@/components/system/client-ui";
+import { FormPending, SubmitButton, useSheetClose } from "@/components/system/client-ui";
 import { PillToggle } from "@/components/system/segment-track";
 
 export type FormMember = { userId: string; name: string };
@@ -73,7 +73,7 @@ export function ExpenseForm({
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   onDone?: () => void;
 }) {
-  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(action, {});
   const submitted = useRef(false);
   const sheetClose = useSheetClose();
   const done = onDone ?? sheetClose ?? undefined;
@@ -88,6 +88,10 @@ export function ExpenseForm({
   const [amount, setAmount] = useState(
     expense ? toMajorInput(expense.amountMinor, expense.currency) : "",
   );
+  const [description, setDescription] = useState(expense?.description ?? "");
+  const [dayId, setDayId] = useState(String(expense?.dayId ?? ""));
+  const [paidBy, setPaidBy] = useState(expense?.paidBy ?? viewerId);
+  const [notes, setNotes] = useState(expense?.notes ?? "");
   const [currency, setCurrency] = useState<Currency>(
     expense?.currency ?? homeCurrency,
   );
@@ -147,11 +151,14 @@ export function ExpenseForm({
 
   return (
     <form
-      action={(formData) => {
+      onSubmit={(event) => {
+        event.preventDefault();
         submitted.current = true;
-        return formAction(formData);
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => formAction(formData));
       }}
     >
+      <FormPending pending={pending}>
       <input type="hidden" name="tripId" value={tripId} />
       {expense ? <input type="hidden" name="expenseId" value={expense.id} /> : null}
 
@@ -225,7 +232,8 @@ export function ExpenseForm({
             </div>
             <Input
               name="description"
-              defaultValue={expense?.description}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
               aria-label="Description"
               className="flex-1"
               required
@@ -279,7 +287,7 @@ export function ExpenseForm({
             </div>
           </FieldGroup>
           <Field label="Which day">
-            <Select name="dayId" defaultValue={expense?.dayId ?? ""}>
+            <Select name="dayId" value={dayId} onChange={(e) => setDayId(e.target.value)}>
               <option value="">—</option>
               {days.map((d) => (
                 <option key={d.id} value={d.id}>
@@ -291,7 +299,7 @@ export function ExpenseForm({
         </div>
 
         <Field label="Paid by">
-          <Select name="paidBy" defaultValue={expense?.paidBy ?? viewerId}>
+          <Select name="paidBy" value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
             {members.map((m) => (
               <option key={m.userId} value={m.userId}>
                 {m.name}
@@ -446,7 +454,8 @@ export function ExpenseForm({
         <Field label="Notes">
           <Textarea
             name="notes"
-            defaultValue={expense?.notes ?? ""}
+            value={notes}
+            onChange={(e) => setNotes(e.target.value)}
             rows={2}
             className="!min-h-0"
           />
@@ -468,6 +477,7 @@ export function ExpenseForm({
           </SubmitButton>
         </div>
       </Stack>
+      </FormPending>
     </form>
   );
 }
