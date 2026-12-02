@@ -1,5 +1,5 @@
 import { markedUserIds } from "@floc/core/dates/availability";
-import { nightsBetween } from "@floc/core/dates/dates";
+import { hasEnded, nightsBetween } from "@floc/core/dates/dates";
 import { yourPosition } from "@floc/core/money/position";
 import { today } from "@floc/core/dates/dates";
 import { toDoFrom } from "@floc/core/trip/overview/to-do-from";
@@ -37,6 +37,7 @@ import type { inferRouterOutputs } from "@trpc/server";
 
 import { trpc } from "@/lib/api";
 import { useSession } from "@/lib/auth";
+import { showBookings } from "@/lib/trip/bookings-card";
 import { routeOf } from "@/lib/trip/overview-route";
 import { bagOf, toDoGo, type OverviewSection } from "@/lib/trip/to-do-go";
 import { useTripWrite } from "@/lib/trip/trip-write";
@@ -113,7 +114,7 @@ export default function Overview() {
         )}
       </View>
 
-      {legs.length > 0 ? <BookingsCard tripId={tripId} legs={legs} wholeTrip={wholeTrip} onOpenFiles={() => go("files")} /> : null}
+      {showBookings({ legCount: legs.length, ended: hasEnded(trip.data.endDate) }) ? <BookingsCard tripId={tripId} legs={legs} wholeTrip={wholeTrip} onOpenFiles={() => go("files")} /> : null}
 
       <PhotosCard tripId={tripId} stops={legs.map((leg) => ({ placeId: leg.placeId, no: leg.no, name: shortPlace(leg.placeName) }))} />
 

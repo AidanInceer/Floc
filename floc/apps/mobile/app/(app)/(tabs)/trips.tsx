@@ -23,6 +23,7 @@ import type { AppRouter } from "@floc/api/router";
 import type { inferRouterOutputs } from "@trpc/server";
 
 import { trpc } from "@/lib/api";
+import { showArchivedLink } from "@/lib/trip/archived-link";
 import { tripCardStatus } from "@/lib/trip/card-status";
 import { useTripWrite } from "@/lib/trip/trip-write";
 import { fonts, radius, size, space } from "@/lib/theme";
@@ -34,6 +35,7 @@ export default function Trips() {
   const { c } = useTheme();
   const queryClient = useQueryClient();
   const trips = useQuery(trpc.trips.list.queryOptions({ archived: false }));
+  const archived = useQuery(trpc.trips.list.queryOptions({ archived: true }));
   const invites = useQuery(trpc.invites.mine.queryOptions());
 
   useFocusEffect(
@@ -127,7 +129,7 @@ export default function Trips() {
               </Pressable>
             ) : null}
             {showPast ? ended.map((t) => <TripRow key={t.id} trip={t} onMenu={setChosen} onStar={toggleStar} />) : null}
-            {hasTrips ? <TextLink label="Archived trips" onPress={() => router.push("/(app)/archived")} /> : null}
+            {showArchivedLink({ liveCount: trips.data.length, archivedCount: archived.data?.length ?? 0 }) ? <TextLink label="Archived trips" onPress={() => router.push("/(app)/archived")} /> : null}
           </View>
         }
       />

@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { Modal, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
+import { KeyboardAvoidingView, Modal, Platform, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useTheme } from "./theme";
@@ -25,7 +25,7 @@ export function Sheet({
   const insets = useSafeAreaInsets();
   return (
     <Modal visible={open} transparent animationType={reducedMotion === false ? "fade" : "none"} onRequestClose={onClose}>
-      <View style={{ flex: 1, justifyContent: "flex-end" }}>
+      <KeyboardAvoidingView behavior={Platform.OS === "ios" ? "padding" : undefined} style={{ flex: 1, justifyContent: "flex-end" }}>
         <Pressable
           accessibilityRole="button"
           accessibilityLabel="Close"
@@ -45,10 +45,10 @@ export function Sheet({
             height: stableHeight ? height * 0.72 : undefined,
           }}
         >
-          <ScrollView>{children}</ScrollView>
+          <ScrollView keyboardShouldPersistTaps="handled">{children}</ScrollView>
           {footer}
         </View>
-      </View>
+      </KeyboardAvoidingView>
     </Modal>
   );
 }

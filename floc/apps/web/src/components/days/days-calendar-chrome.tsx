@@ -316,9 +316,10 @@ export function AddEventDialog({
   return (
     <Dialog open={adding !== null} onClose={onClose} title={`Add an event, ${day?.longLabel ?? ""}`} className={CALENDAR_DIALOG}>
       {adding ? (
-        <div onSubmit={() => setTimeout(onClose, 0)}>
+        <div>
           <EventForm
             action={submitEvent}
+            onSaved={onClose}
             searchPlaces={searchPlaces}
             dateLabel={day?.shortLabel ?? ""}
             defaults={{
