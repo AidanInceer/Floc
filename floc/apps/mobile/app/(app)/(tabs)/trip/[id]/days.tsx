@@ -1,7 +1,6 @@
 import { today } from "@floc/core/dates/dates";
 import { formatDate } from "@floc/core/dates/dates";
 import { orderEvents } from "@floc/core/itinerary/event-order";
-import type { DayEventType } from "@floc/core/vocabulary";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
@@ -19,21 +18,10 @@ import { Button, Empty, Failed, Loading } from "@/components/system/ui";
 import { PlusGlyph } from "@/components/system/glyphs";
 import { useTheme } from "@/components/system/theme";
 import { useSession } from "@/lib/auth";
+import { eventInput } from "@/lib/days/event-input";
 import { openingDay } from "@/lib/days/opening-day";
 import { trpc } from "@/lib/api";
 import { fonts, size, space } from "@/lib/theme";
-
-function toInput(draft: EventDraft) {
-  return {
-    type: draft.type as DayEventType,
-    title: draft.title,
-    transportType: null,
-    time: draft.time,
-    endTime: null,
-    allDay: draft.allDay,
-    note: draft.note,
-  };
-}
 
 type Editing =
   | { kind: "none" }
@@ -107,10 +95,11 @@ export default function Days() {
 
   function save(draft: EventDraft) {
     if (editing.kind === "edit") {
-      updateEvent.mutate({ tripId, eventId: editing.eventId, event: toInput(draft) });
+      const existing = day.events.find((row) => row.id === editing.eventId);
+      updateEvent.mutate({ tripId, eventId: editing.eventId, event: eventInput(draft, existing) });
       return;
     }
-    addEvent.mutate({ tripId, dayId: day.id, event: toInput(draft) });
+    addEvent.mutate({ tripId, dayId: day.id, event: eventInput(draft) });
   }
 
   return (
