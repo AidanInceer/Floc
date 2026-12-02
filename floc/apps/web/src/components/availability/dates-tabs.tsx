@@ -1,8 +1,9 @@
 "use client";
 
-import type { ReactNode } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 
 import { cx } from "@/components/system/ui";
+import { stepIndex } from "@/lib/keyboard-nav";
 import type { TabSummary } from "@floc/core/dates/dates-tabs";
 
 export type DatesTab = "mine" | "group" | "trip" | "forecast";
@@ -15,11 +16,23 @@ export type TabStub = {
   corner?: ReactNode;
 };
 
+export const DATES_PANEL_ID = "dates-panel";
+export const datesTabId = (key: DatesTab) => `dates-tab-${key}`;
+
 export function DatesTabs({ stubs, open, onOpen }: { stubs: TabStub[]; open: DatesTab; onOpen: (t: DatesTab) => void }) {
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const at = stubs.findIndex((s) => datesTabId(s.key) === (event.target as HTMLElement).id);
+    const next = at < 0 ? null : stepIndex(event.key, at, stubs.length);
+    if (next === null) return;
+    event.preventDefault();
+    onOpen(stubs[next].key);
+    document.getElementById(datesTabId(stubs[next].key))?.focus();
+  };
   return (
     <div
       role="tablist"
       aria-label="Dates"
+      onKeyDown={onKeyDown}
       className="grid grid-flow-col auto-cols-fr border-b border-rule bg-sheet-2 lg:grid-flow-row lg:auto-rows-min lg:border-b-0 lg:shadow-[inset_-1px_0_0_var(--rule)]"
     >
       {stubs.map((s) => (
@@ -35,7 +48,10 @@ function Stub({ stub, selected, onOpen }: { stub: TabStub; selected: boolean; on
     <button
       type="button"
       role="tab"
+      id={datesTabId(stub.key)}
       aria-selected={selected}
+      aria-controls={DATES_PANEL_ID}
+      tabIndex={selected ? 0 : -1}
       onClick={onOpen}
       className={cx(
         "relative grid min-w-0 justify-items-center gap-1.5 px-1 py-3 text-center transition-colors",

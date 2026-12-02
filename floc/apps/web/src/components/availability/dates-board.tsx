@@ -3,7 +3,7 @@
 import { useRef, useState, useTransition, type ReactNode } from "react";
 
 import { BestDatesCard, type BestDate } from "@/components/availability/best-dates-card";
-import { DatesTabs, type DatesTab } from "@/components/availability/dates-tabs";
+import { DATES_PANEL_ID, DatesTabs, datesTabId, type DatesTab } from "@/components/availability/dates-tabs";
 import { CommitBar, Coverage, DatesKey, MarkSwitch, MinePanel, MonthPager, PagerHint, SaveBar, hintFor, tabStubs } from "@/components/availability/dates-board-parts";
 import { dayLook } from "@/components/availability/day-look";
 import { ForecastPanel } from "@/components/availability/forecast-panel";
@@ -179,7 +179,7 @@ export function DatesBoard(props: DatesBoardProps) {
           forecast: null,
         }[tab]}
       </div>
-      <aside className="min-w-0 border-t border-rule bg-sheet-2 lg:border-l lg:border-t-0 [&>*+*]:border-t [&>*+*]:border-rule">{panel[tab]}</aside>
+      <aside role="tabpanel" id={DATES_PANEL_ID} aria-labelledby={datesTabId(tab)} className="min-w-0 border-t border-rule bg-sheet-2 lg:border-l lg:border-t-0 [&>*+*]:border-t [&>*+*]:border-rule">{panel[tab]}</aside>
     </section>
   );
 }

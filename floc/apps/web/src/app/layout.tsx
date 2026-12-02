@@ -94,6 +94,12 @@ export default async function RootLayout({
         <script nonce={nonce} suppressHydrationWarning dangerouslySetInnerHTML={{ __html: themeBootstrap(Boolean(session?.user)) + motionBootstrap(Boolean(session?.user)) }} />
       </head>
       <body className="min-h-dvh">
+        <a
+          href="#main"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[2000] focus:rounded-sm focus:border focus:border-rule-strong focus:bg-sheet focus:px-3 focus:py-2 focus:text-sm focus:font-medium focus:text-ink focus:shadow-raised"
+        >
+          Skip to content
+        </a>
         <ThemeKeeper signedIn={Boolean(session?.user)} />
         <AppChrome
           user={chromeUser}
@@ -101,7 +107,7 @@ export default async function RootLayout({
           notificationCount={notificationCount}
           latest={latest}
         />
-        <main>{children}</main>
+        <main id="main" tabIndex={-1} className="outline-none">{children}</main>
         {bookings.files.length > 0 ? <WhichTripPrompt files={bookings.files} trips={bookings.trips} /> : null}
         <SiteFooter />
         {modal}

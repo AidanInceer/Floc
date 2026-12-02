@@ -8,3 +8,17 @@ export function riseFrom({ barTop, sheetTop, viewport }: { barTop: number | null
   const start = barTop === null || barTop > viewport ? viewport : barTop;
   return Math.max(0, start - sheetTop);
 }
+
+export function closeGate() {
+  let closing = false;
+  return {
+    enter() {
+      if (closing) return false;
+      closing = true;
+      return true;
+    },
+    reset() {
+      closing = false;
+    },
+  };
+}
