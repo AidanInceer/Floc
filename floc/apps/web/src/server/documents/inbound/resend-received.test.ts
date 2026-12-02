@@ -3,9 +3,10 @@ import { describe, expect, it, vi } from "vitest";
 import { readReceived, resendReceived } from "./resend-received";
 
 describe("what Resend says about a received mail (#559)", () => {
-  it("believes the From on a DMARC pass or a DKIM pass, and on nothing else", () => {
+  it("believes the From on a DMARC pass only, never on a DKIM pass from another domain (rule 5)", () => {
     expect(readReceived({ authentication: { dmarc: "pass" } }).proven).toBe(true);
-    expect(readReceived({ authentication: { dkim: "pass", dmarc: "fail" } }).proven).toBe(true);
+    expect(readReceived({ authentication: { dkim: "pass", dmarc: "fail" } }).proven).toBe(false);
+    expect(readReceived({ authentication: { dkim: "pass" } }).proven).toBe(false);
     expect(readReceived({ authentication: { spf: "pass", dkim: "fail", dmarc: "fail" } }).proven).toBe(false);
     expect(readReceived({ authentication: null }).proven).toBe(false);
     expect(readReceived({}).proven).toBe(false);
@@ -33,7 +34,7 @@ describe("what Resend says about a received mail (#559)", () => {
   });
 
   it("asks Resend for this mail, with the key", async () => {
-    const fetcher = vi.fn(async () => new Response(JSON.stringify({ authentication: { dkim: "pass" }, html: "<p>x</p>" })));
+    const fetcher = vi.fn(async () => new Response(JSON.stringify({ authentication: { dmarc: "pass" }, html: "<p>x</p>" })));
     expect(await resendReceived("e 1", "re_test", fetcher)).toMatchObject({ proven: true, html: "<p>x</p>" });
     expect(fetcher).toHaveBeenCalledWith("https://api.resend.com/emails/receiving/e%201", { headers: { Authorization: "Bearer re_test" } });
   });

@@ -54,7 +54,7 @@ describe("the inbound mail webhook (#328)", () => {
   });
 
   it("asks Resend whether the From was proven, for this email", async () => {
-    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ authentication: { dkim: "pass" } })));
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ authentication: { dmarc: "pass" } })));
     vi.stubGlobal("fetch", fetchMock);
     await POST(signed(received));
     const [, deps] = receiveBookingMail.mock.calls[0] as [unknown, { received: () => Promise<{ proven: boolean }> }];
