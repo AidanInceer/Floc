@@ -9,6 +9,7 @@ import { Body, Button, Card, Field, Screen } from "@/components/system/ui";
 import { trpc } from "@/lib/api";
 import { askForPushOnce } from "@/lib/push/push";
 import { space } from "@/lib/theme";
+import { joinProblem } from "@/lib/trip/trip-load";
 
 const DEAD_LINK = `This link no longer works. An invite link works for ${INVITE_LINK_DAYS} days. Ask whoever sent it for a fresh one.`;
 
@@ -40,8 +41,7 @@ export default function Join() {
       router.replace({ pathname: "/trip/[id]", params: { id: trip.id } });
       void askForPushOnce();
     },
-    onError: (error) =>
-      setProblem(error.data?.code === "BAD_REQUEST" ? error.message : DEAD_LINK),
+    onError: (error) => setProblem(joinProblem(error, DEAD_LINK)),
   });
 
   return (
