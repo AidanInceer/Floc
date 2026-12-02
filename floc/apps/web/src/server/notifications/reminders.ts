@@ -10,6 +10,7 @@ import { STILL_OWE_AFTER_DAYS, isStillOwe, reminderDay, remindersDue } from "@fl
 import type { ReminderKind } from "@floc/core/notifications/rules";
 import { db } from "@/db";
 import { trip, tripMembership, userNotificationSettings } from "@/db/schema";
+import { LIMITS } from "@/server/limits";
 import { listExpenses, listSettlements, listSplits, namesForUsers } from "@/server/money/money";
 import { settleUpFrom } from "@/server/money/settle-up";
 import { sendNextTripPrompts } from "@/server/notifications/next-trip";
@@ -33,14 +34,17 @@ async function datedTrips(day: string) {
   return [...byId.values()].sort((a, b) => a.id - b.id);
 }
 
-async function listeners(tripId: number): Promise<string[]> {
+async function listeners(tripIds: number[]): Promise<Map<number, Set<string>>> {
   const rows = await db
-    .select({ userId: tripMembership.userId, on: userNotificationSettings.notifyReminders })
+    .select({ tripId: tripMembership.tripId, userId: tripMembership.userId, on: userNotificationSettings.notifyReminders })
     .from(tripMembership)
     .leftJoin(userNotificationSettings, eq(userNotificationSettings.userId, tripMembership.userId))
-    .where(and(eq(tripMembership.tripId, tripId), isNull(tripMembership.deletedAt)))
+    .where(and(inArray(tripMembership.tripId, tripIds), isNull(tripMembership.deletedAt)))
+    .limit(tripIds.length * LIMITS.members)
     .all();
-  return rows.filter((r) => r.on !== false).map((r) => r.userId);
+  const byTrip = new Map<number, Set<string>>(tripIds.map((id) => [id, new Set()]));
+  for (const r of rows) if (r.on !== false) byTrip.get(r.tripId)?.add(r.userId);
+  return byTrip;
 }
 
 async function debtors(tripId: number): Promise<Target[]> {
@@ -72,14 +76,20 @@ export async function sendDueReminders(now = new Date()): Promise<number> {
   const day = reminderDay(now);
   if (!day) return 0;
 
-  let sent = 0;
-  for (const t of await datedTrips(day)) {
+  const due = (await datedTrips(day)).flatMap((t) => {
     const kinds = remindersDue(t, day);
-    if (kinds.length === 0) continue;
-    const listening = new Set(await listeners(t.id));
-    for (const kind of kinds) {
-      const targets = isStillOwe(kind) ? await debtors(t.id) : [...listening].map((userId) => ({ userId, detail: null }));
-      for (const target of targets.filter((x) => listening.has(x.userId))) {
+    return kinds.length === 0 ? [] : [{ id: t.id, kinds }];
+  });
+  if (due.length === 0) return sendNextTripPrompts(day);
+  const listening = await listeners(due.map((t) => t.id));
+
+  let sent = 0;
+  for (const t of due) {
+    const members = listening.get(t.id) ?? new Set<string>();
+    const owing = t.kinds.some(isStillOwe) ? await debtors(t.id) : [];
+    for (const kind of t.kinds) {
+      const targets = isStillOwe(kind) ? owing : [...members].map((userId) => ({ userId, detail: null }));
+      for (const target of targets.filter((x) => members.has(x.userId))) {
         if (await remind(tripReminder(kind, t.id, target))) sent += 1;
       }
     }

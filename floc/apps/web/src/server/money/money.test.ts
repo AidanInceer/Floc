@@ -1,8 +1,9 @@
-import { and, eq, isNull } from "drizzle-orm";
+import { and, count, eq, isNull } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { db, schema } from "@/db";
 import { migrateTestDb, resetDb, seedScenario, type Scenario } from "@/test/db";
+import { LIMITS } from "@/server/limits";
 import {
   findLiveExpense,
   findLiveSettlement,
@@ -243,6 +244,15 @@ describe("settlements", () => {
     ]);
     const rows = await listSettlements(world.ours.id);
     expect(rows.map((r) => `${r.amountMinor} ${r.currency}`).sort()).toEqual(["1500 GBP", "3270 EUR"]);
+  });
+
+  it("refuses a transfer once the trip holds as many settlements as it can", async () => {
+    const row = { tripId: world.ours.id, createdBy: world.member, fromUserId: world.member, toUserId: world.admin, amountMinor: 100, currency: "GBP" as const };
+    for (let from = 0; from < LIMITS.settlements; from += 500) {
+      await db.insert(schema.settlement).values(Array.from({ length: Math.min(500, LIMITS.settlements - from) }, () => row));
+    }
+    await expect(settle()).rejects.toThrow("This trip holds as many settlements as it can.");
+    expect(await db.select({ n: count() }).from(schema.settlement).get()).toEqual({ n: LIMITS.settlements });
   });
 
   it("rewrites a live settlement in place, dropping a cross-currency snapshot (#361)", async () => {
