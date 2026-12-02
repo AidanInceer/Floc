@@ -82,4 +82,5 @@
   @media (prefers-reduced-motion: reduce) {
     .legal-sheet-dim, .legal-sheet-panel { transition: none; }
   }
+  :root[data-motion="still"] .legal-sheet-dim, :root[data-motion="still"] .legal-sheet-panel { transition: none; }
 }

@@ -4,7 +4,7 @@ import { useState } from "react";
 
 import { MAX_TAGS, MAX_TAG_LENGTH } from "@floc/core/trip/tags";
 import { setTripTags } from "@/app/trip/[id]/overview/actions";
-import { cx } from "@/components/system/ui";
+import { cx, pressArea } from "@/components/system/ui";
 import { PlusIcon } from "@/components/system/icons";
 
 export function TagChips({
@@ -37,7 +37,7 @@ export function TagChips({
             type="submit"
             aria-label={`Remove the tag ${tag}`}
             title="Remove"
-            className="grid size-4 place-items-center rounded-full leading-none opacity-50 hover:bg-sheet hover:opacity-100"
+            className={cx(pressArea, "grid size-4 place-items-center rounded-full leading-none hover:bg-sheet")}
           >
             ×
           </button>

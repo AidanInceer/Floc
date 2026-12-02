@@ -3,3 +3,4 @@
 @media (prefers-reduced-motion: reduce) {
   .explore-postcard { animation: none; }
 }
+:root[data-motion="still"] .explore-postcard { animation: none; }

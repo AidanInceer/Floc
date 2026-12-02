@@ -47,7 +47,7 @@ export function EventHead({
           <EventGlyph type={type} transportType={how} size={16} />
         </span>
         <label className="block">
-          <span className="block font-mono text-xs opacity-75">Event name</span>
+          <span className="block font-mono text-xs">Event name</span>
           <input
             name="title"
             maxLength={TEXT_CAPS.eventTitle}
@@ -60,7 +60,7 @@ export function EventHead({
         </label>
       </div>
       <div className="mt-3 grid grid-cols-[34px_minmax(0,1fr)] items-center gap-3 pr-2">
-        <span className="justify-self-center font-mono text-xs opacity-75" aria-hidden>
+        <span className="justify-self-center font-mono text-xs" aria-hidden>
           When
         </span>
         {when}
@@ -87,7 +87,7 @@ export function EventWhen({
       ) : (
         <>
           <input type="time" name="time" required step={60} defaultValue={time ?? ""} aria-label="Starts" className={cx(TIME, "-ml-1.5")} />
-          <span className="text-sm opacity-70">to</span>
+          <span className="text-sm">to</span>
           <input type="time" name="endTime" step={60} defaultValue={endTime ?? ""} aria-label="Ends" className={TIME} />
         </>
       )}

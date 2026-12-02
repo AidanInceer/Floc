@@ -12,7 +12,7 @@ export function TabMark({ on, mark }: { on: boolean; mark: (color: string) => Re
 export function TabLabel({ on, children }: { on: boolean; children: string }) {
   const { c } = useTheme();
   return (
-    <Text style={{ color: on ? c.ink : c["ink-3"], fontFamily: on ? fonts.sansBold : fonts.sans, fontSize: size.label, marginTop: 2 }}>
+    <Text style={{ color: on ? c.ink : c["ink-2"], fontFamily: on ? fonts.sansBold : fonts.sans, fontSize: size.label, marginTop: 2 }}>
       {children}
     </Text>
   );

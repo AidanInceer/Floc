@@ -189,20 +189,6 @@ export function LegendKey({ swatch, label }: { swatch: string; label: string }) 
   );
 }
 
-export function Segmented({ children }: { children: ReactNode }) {
-  return (
-    <div className="flex items-center rounded-md border border-rule-strong bg-sheet p-0.5">
-      {children}
-    </div>
-  );
-}
-
-export const segmentClass = (on: boolean): string =>
-  cx(
-    "rounded-sm px-2 py-1 font-mono text-[11px] uppercase tracking-[0.06em] transition-colors sm:px-3 focus-within:outline focus-within:outline-2 focus-within:outline-offset-1 focus-within:outline-pen",
-    on ? "bg-pen text-sheet" : "text-ink-soft hover:bg-sheet-2 hover:text-ink",
-  );
-
 export function PickOption({
   picked,
   label,

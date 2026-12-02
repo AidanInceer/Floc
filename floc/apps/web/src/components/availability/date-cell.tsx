@@ -77,8 +77,7 @@ export function DateCell(p: DateCellProps) {
   );
   const cell = cx(
     "group relative flex h-12 items-center justify-center font-mono text-[13px] select-none lg:h-[52px]",
-    INK[key],
-    p.past && "opacity-70",
+    p.past && key === "" ? "text-ink-soft" : INK[key],
   );
 
   if (!live)

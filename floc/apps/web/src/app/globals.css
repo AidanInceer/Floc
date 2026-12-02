@@ -461,7 +461,7 @@
   .lift:hover,
   .lift-card:hover {
     transform: translateY(-1.5px);
-    box-shadow: var(--shadow-raised);
+    box-shadow: var(--shadow-lifted);
     /* The hover transform makes a stacking context; without a raised z-index a
        later sibling card would paint over this card's open ... menu. */
     position: relative;
@@ -539,7 +539,8 @@
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  :root[data-motion="still"] .lift:hover {
+  :root[data-motion="still"] .lift:hover,
+  :root[data-motion="still"] .lift-card:hover {
     transform: none;
   }
 }

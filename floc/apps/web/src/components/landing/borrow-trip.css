@@ -76,7 +76,7 @@
   }
   /* Why: hover only where a pointer can hover; on a phone a tap would leave the tile lifted. */
   @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-    .borrow-tile:hover :is(.borrow-chip, .borrow-deeper):not(:disabled) { transform: translateY(-1.5px); }
+    :root:not([data-motion="still"]) .borrow-tile:hover :is(.borrow-chip, .borrow-deeper):not(:disabled) { transform: translateY(-1.5px); }
   }
   @media (hover: hover) {
     .borrow-tile:hover .borrow-chip:not(:disabled) { box-shadow: var(--shadow-sm); }
@@ -408,4 +408,7 @@
     .bp-row,
     .bp-step { transition: none; }
   }
+  :root[data-motion="still"] :is(.borrow-roll, .borrow-face, .borrow-stage[data-on] .borrow-panel) { animation: none; }
+  :root[data-motion="still"] .borrow-face[data-kind="out"] { display: none; }
+  :root[data-motion="still"] :is(.borrow-chip, .borrow-deeper, .borrow-back, .bp-row, .bp-step) { transition: none; }
 }

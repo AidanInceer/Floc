@@ -34,4 +34,5 @@
   .pro-price { grid-area: 1 / 1; opacity: 0; transition: opacity 0.22s var(--ease); }
   .pro-price.is-on { opacity: 1; }
   @media (prefers-reduced-motion: reduce) { .pro-price { transition: none; } }
+  :root[data-motion="still"] .pro-price { transition: none; }
 }

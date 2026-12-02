@@ -26,8 +26,8 @@ export function FinderChip({
         flexDirection: "row",
         alignItems: "center",
         gap: space.xs + 2,
-        backgroundColor: on ? c.ink : c.sheet,
-        borderColor: on ? c.ink : c["rule-2"],
+        backgroundColor: on ? c["pen-2"] : c.sheet,
+        borderColor: on ? "transparent" : c["rule-2"],
         borderWidth: StyleSheet.hairlineWidth * 2,
         borderStyle: none ? "dashed" : "solid",
         borderRadius: radius.pill,
@@ -35,9 +35,9 @@ export function FinderChip({
         paddingHorizontal: space.md,
       }}
     >
-      <Text style={{ color: on ? c.paper : none ? c["ink-3"] : c.ink, fontFamily: fonts.sans, fontSize: size.small }}>{label}</Text>
+      <Text style={{ color: on ? c["pen-deep"] : none ? c["ink-3"] : c.ink, fontFamily: fonts.sans, fontSize: size.small }}>{label}</Text>
       {count === undefined ? null : (
-        <Text style={{ color: on ? c.paper : c["ink-3"], opacity: on ? 0.7 : 1, fontFamily: fonts.type, fontSize: size.label }}>{count}</Text>
+        <Text style={{ color: on ? c["pen-deep"] : c["ink-3"], fontFamily: fonts.type, fontSize: size.label }}>{count}</Text>
       )}
     </Pressable>
   );
