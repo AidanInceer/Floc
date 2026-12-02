@@ -29,7 +29,7 @@ export function TripMarkPicker({
                 picked={picked}
                 className={cx(
                   "grid size-8 place-items-center rounded-sm ring-1 ring-inset",
-                  picked ? cx(PASTEL_BY_KEY[tone], "ring-transparent") : "text-ink-2 ring-rule hover:text-ink",
+                  picked ? cx(PASTEL_BY_KEY[tone], "ring-transparent") : "text-ink-soft ring-rule hover:text-ink",
                 )}
               >
                 <TripMarkIcon mark={mark} size={17} />

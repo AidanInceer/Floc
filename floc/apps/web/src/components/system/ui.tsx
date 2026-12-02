@@ -56,7 +56,7 @@ type Variant = "primary" | "secondary" | "ghost" | "danger" | "pro";
 const variants: Record<Variant, string> = {
   primary: "border-pen bg-pen text-sheet hover:border-pen-deep hover:bg-pen-deep",
   secondary:
-    "border-rule-strong bg-sheet text-ink-2 hover:border-pen hover:bg-pen-soft hover:text-pen-deep hover:shadow-[inset_0_0_0_1px_var(--pen)]",
+    "border-rule-strong bg-sheet text-ink-soft hover:border-pen hover:bg-pen-soft hover:text-pen-deep hover:shadow-[inset_0_0_0_1px_var(--pen)]",
   ghost: "border-transparent bg-transparent text-pen hover:bg-pen-soft hover:text-pen-deep",
   danger: "border-red/30 bg-red-soft text-red hover:border-red/60 hover:bg-red/15",
   pro: "border-pro-edge bg-pro text-pro-mark hover:border-pro-mark hover:bg-pro-2",
@@ -89,7 +89,7 @@ export const iconFrameClass = (fit: "button" | "row" = "button"): string =>
   cx(
     pressArea,
     fit === "button" ? "lift h-[31px] w-[31px]" : "h-[26px] w-[26px] transition-colors",
-    "grid shrink-0 place-items-center rounded-sm border border-rule-strong bg-sheet text-ink-2 disabled:pointer-events-none disabled:opacity-50 hover:border-pen hover:bg-pen-soft hover:text-pen-deep hover:shadow-[inset_0_0_0_1px_var(--pen)] data-[open=true]:border-pen data-[open=true]:bg-pen-soft data-[open=true]:text-pen-deep",
+    "grid shrink-0 place-items-center rounded-sm border border-rule-strong bg-sheet text-ink-soft disabled:pointer-events-none disabled:opacity-50 hover:border-pen hover:bg-pen-soft hover:text-pen-deep hover:shadow-[inset_0_0_0_1px_var(--pen)] data-[open=true]:border-pen data-[open=true]:bg-pen-soft data-[open=true]:text-pen-deep",
   );
 
 export const segmentTrack = "rounded-md bg-sheet-3 p-1";

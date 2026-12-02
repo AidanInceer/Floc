@@ -42,7 +42,7 @@ export default async function BookingsPage() {
           {address ? (
             <Panel>
               <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-sm bg-sheet-2 text-ink-2">
+                <span aria-hidden className="grid size-9 shrink-0 place-items-center rounded-sm bg-sheet-2 text-ink-soft">
                   <EnvelopeIcon />
                 </span>
                 <div className="min-w-0 flex-1 basis-56">

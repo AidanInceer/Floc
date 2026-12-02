@@ -468,6 +468,34 @@ describe("the itinerary", () => {
     expect(days[0].events.find((e) => e.id === added!.id)).toBeUndefined();
   });
 
+  it("keeps an event's place when the phone saves it (#848)", async () => {
+    await webPort.addEvent(world.admin, world.ours.id, world.ours.dayId, {
+      type: "transport",
+      title: "Flight",
+      transportType: "flight",
+      time: "09:00",
+      endTime: "11:00",
+      allDay: false,
+      note: null,
+    });
+    const before = (await webPort.listDays(world.admin, world.ours.id))[0].events.find((e) => e.title === "Flight");
+    const { id: placeId } = await db.insert(schema.place).values({ name: "Lisbon airport" }).returning({ id: schema.place.id }).get();
+    await db.update(schema.dayEvent).set({ placeId }).where(eq(schema.dayEvent.id, before!.id));
+
+    await webPort.updateEvent(world.admin, world.ours.id, before!.id, {
+      type: "transport",
+      title: "Flight home",
+      transportType: "flight",
+      time: "09:00",
+      endTime: "11:00",
+      allDay: false,
+      note: null,
+    });
+
+    const after = (await webPort.listDays(world.admin, world.ours.id))[0].events.find((e) => e.id === before!.id);
+    expect(after?.placeName).toBe("Lisbon airport");
+  });
+
   it("refuses to put an event on another trip's day", async () => {
     await expect(
       webPort.addEvent(world.admin, world.ours.id, world.theirs.dayId, {

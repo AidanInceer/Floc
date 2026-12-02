@@ -80,7 +80,7 @@ export function MediaViewer({ tripId, entries, startId, canEdit, onClose }: {
               <button type="button" aria-label="Previous" title="Previous" onClick={() => step(-1)} className={iconButtonClass(false)}>
                 <ChevronIcon direction="left" />
               </button>
-              <span className="nums text-xs text-ink-2">{index + 1}/{count}</span>
+              <span className="nums text-xs text-ink-soft">{index + 1}/{count}</span>
               <button type="button" aria-label="Next" title="Next" onClick={() => step(1)} className={iconButtonClass(false)}>
                 <ChevronIcon direction="right" />
               </button>

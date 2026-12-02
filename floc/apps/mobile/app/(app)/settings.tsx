@@ -91,6 +91,7 @@ function SettingsPanels({
     visibilitySaved: settings.visibilitySaved,
     pastTripsShow: settings.pastTripsShow,
   });
+  const [groupIdeas, setGroupIdeas] = useState(settings.styleInGroupIdeas);
   const [tags, setTags] = useState<string[]>(settings.vibeTags);
   const [tier, setTier] = useState<PackTier>(settings.packTier);
   const [currency, setCurrency] = useState(settings.homeCurrency);
@@ -110,7 +111,8 @@ function SettingsPanels({
   };
 
   const savePrivacy = useMutation({ ...trpc.settings.privacy.mutationOptions(), onError, onSuccess });
-  const saveTags = useMutation({ ...trpc.settings.vibeTags.mutationOptions(), onError, onSuccess });
+  const saveGroupIdeas = useMutation({ ...trpc.settings.groupIdeas.mutationOptions(), onError, onSuccess });
+  const saveTags =useMutation({ ...trpc.settings.vibeTags.mutationOptions(), onError, onSuccess });
   const savePacking = useMutation({ ...trpc.settings.packing.mutationOptions(), onError, onSuccess });
   const saveCurrency = useMutation({ ...trpc.settings.currency.mutationOptions(), onError, onSuccess });
   const saveMotion = useMutation({ ...trpc.settings.motion.mutationOptions(), onError, onSuccess });
@@ -167,6 +169,11 @@ function SettingsPanels({
             onChange={(next) => {
               setPrivacy(next);
               savePrivacy.mutate(next);
+            }}
+            styleInGroupIdeas={groupIdeas}
+            onStyleInGroupIdeas={(next) => {
+              setGroupIdeas(next);
+              saveGroupIdeas.mutate({ on: next });
             }}
           />
         </Drawer>

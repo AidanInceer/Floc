@@ -372,6 +372,8 @@
   --shadow-raised: var(--shadow);
   --shadow-lifted: var(--shadow-lift);
 
+  --text-md: 17px;
+
   --font-display: var(--display);
   --font-sans: var(--sans);
   --font-mono: var(--type);

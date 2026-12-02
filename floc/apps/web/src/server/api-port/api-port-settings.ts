@@ -5,6 +5,7 @@ import type { FlocPort, MySettings } from "@floc/api/port";
 import { parseVibeTags, readVibeTags } from "@floc/core/trip/vibe-tags";
 import { listSignInMethods, unlinkSignIn } from "@/server/auth/sign-in-methods";
 import { readPrivacy, savePrivacy } from "@/server/auth/privacy";
+import { readTravelStyle, saveTravelStyle } from "@/server/auth/travel-style";
 import { ensureProfile, loadIdentity, saveFace, saveProfile } from "@/server/auth/profile";
 import { readAlertSettings, saveAlertSettings } from "@/server/notifications/alert-settings";
 import { eraseAccount } from "@/server/auth/erase-account";
@@ -18,6 +19,7 @@ type SettingsPort = Pick<
   | "updateIdentity"
   | "updateAvatarIcon"
   | "updatePrivacy"
+  | "updateStyleInGroupIdeas"
   | "updateVibeTags"
   | "updatePackingDefaults"
   | "updateHomeCurrency"
@@ -37,11 +39,12 @@ export const settingsPort: SettingsPort = {
 
   async loadMySettings(viewerId): Promise<MySettings> {
     const profile = await ensureProfile(viewerId);
-    const [identity, linked, privacy, alerts] = await Promise.all([
+    const [identity, linked, privacy, alerts, travelStyle] = await Promise.all([
       loadIdentity(viewerId),
       listSignInMethods(viewerId),
       readPrivacy(viewerId),
       readAlertSettings(viewerId),
+      readTravelStyle(viewerId),
     ]);
     if (!identity) throw new Error("No such account.");
 
@@ -50,6 +53,7 @@ export const settingsPort: SettingsPort = {
       displayName: identity.name,
       avatarIcon: profile.avatarIcon,
       ...privacy,
+      styleInGroupIdeas: travelStyle.styleInGroupIdeas,
       vibeTags: readVibeTags(profile.vibeTags),
       packTier: profile.packTier,
       reduceMotion: profile.reduceMotion,
@@ -70,6 +74,8 @@ export const settingsPort: SettingsPort = {
   updateAvatarIcon: (viewerId, icon) => saveFace(viewerId, { avatarIcon: icon }),
 
   updatePrivacy: (viewerId, input) => savePrivacy(viewerId, input),
+
+  updateStyleInGroupIdeas: (viewerId, on) => saveTravelStyle(viewerId, { styleInGroupIdeas: on }),
 
   async updateVibeTags(viewerId, tags) {
     const picked = parseVibeTags(tags);

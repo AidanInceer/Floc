@@ -42,9 +42,9 @@ export function HeroTicket() {
         <dl className="ticket-fields mt-3.5 grid grid-cols-[minmax(0,1fr)_auto] border-t border-rule">
           {TICKET_FIELDS.map((key, i) => (
             <div key={key}>
-              <dt className="font-mono text-xs uppercase tracking-[0.08em] text-ink-3">{FIELDS[key].label}</dt>
+              <dt className="font-mono text-xs uppercase tracking-[0.08em] text-ink-faint">{FIELDS[key].label}</dt>
               <dd className="mt-0.5 flex min-h-6 items-center text-base font-semibold">
-                <Swap on={fieldFilled(step, i)} from={<span className="font-normal text-ink-3">Open</span>} to={FIELDS[key].value} />
+                <Swap on={fieldFilled(step, i)} from={<span className="font-normal text-ink-faint">Open</span>} to={FIELDS[key].value} />
               </dd>
             </div>
           ))}

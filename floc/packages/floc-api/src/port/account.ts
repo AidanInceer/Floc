@@ -26,6 +26,7 @@ export type MySettings = {
   visibilityFriends: Visibility;
   visibilitySaved: Visibility;
   pastTripsShow: PastTripsShow;
+  styleInGroupIdeas: boolean;
   vibeTags: string[];
   packTier: PackTier;
   reduceMotion: boolean;
@@ -114,6 +115,8 @@ export type AccountPort = {
       pastTripsShow: PastTripsShow;
     },
   ): Promise<void>;
+
+  updateStyleInGroupIdeas(viewerId: string, on: boolean): Promise<void>;
 
   updateVibeTags(viewerId: string, tags: string[]): Promise<void>;
 

@@ -1,7 +1,6 @@
 {
   "hover-grey floc/apps/web/src/components/availability/date-cell.tsx": 1,
   "hover-grey floc/apps/web/src/components/availability/forecast-panel.tsx": 2,
-  "hover-grey floc/apps/web/src/components/chrome/account/account-inbox.tsx": 1,
   "hover-grey floc/apps/web/src/components/explore/finder/finder-bar.tsx": 1,
   "hover-grey floc/apps/web/src/components/notes/pages/notes-workspace.css": 3,
   "hover-grey floc/apps/web/src/components/packing/packing-quantity.tsx": 1,
@@ -41,8 +40,5 @@
   "radius floc/apps/web/src/components/trip/overview/to-do/sort-cubes.tsx": 1,
   "radius floc/packages/floc-editor/src/editor.css": 15,
   "radius scripts/wireframe/kit/trip-frame.css": 8,
-  "radius scripts/wireframe/nav.css": 3,
-  "shadow floc/apps/web/src/app/trip/[id]/overview/page.tsx": 1,
-  "shadow floc/apps/web/src/components/profile/face-editor.tsx": 1,
-  "shadow floc/apps/web/src/components/trip/overview/overview-card.tsx": 1
+  "radius scripts/wireframe/nav.css": 3
 }

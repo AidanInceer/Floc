@@ -90,7 +90,7 @@ export function MediaGallery({ tripId, view, start, upload, onClose }: {
               onClick={() => jump(g.key)}
               className={cx(
                 "inline-flex h-[31px] shrink-0 items-center gap-1.5 rounded-sm px-2.5 text-sm transition-colors",
-                g.key === current ? "bg-pen-soft text-pen-deep" : "text-ink-2 hover:text-pen-deep",
+                g.key === current ? "bg-pen-soft text-pen-deep" : "text-ink-soft hover:text-pen-deep",
               )}
             >
               {g.no ? <span className="nums text-xs font-medium">{g.no}</span> : null}
@@ -111,7 +111,7 @@ export function MediaGallery({ tripId, view, start, upload, onClose }: {
         </button>
       </header>
       {upload.line || upload.error ? (
-        <div className="shrink-0 text-xs text-ink-2">
+        <div className="shrink-0 text-xs text-ink-soft">
           {upload.line}
           <ErrorText>{upload.error}</ErrorText>
         </div>

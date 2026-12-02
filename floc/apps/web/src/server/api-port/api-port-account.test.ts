@@ -3,6 +3,7 @@ import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { db, schema } from "@/db";
 import { migrateTestDb, resetDb, seedScenario, type Scenario } from "@/test/db";
 import { webPort } from "@/server/api-port/api-port";
+import { readTravelStyle } from "@/server/auth/travel-style";
 
 let world: Scenario;
 
@@ -39,6 +40,17 @@ describe("settings", () => {
     expect(settings.visibilityVibeTags).toBe("friends");
     expect(settings.visibilitySaved).toBe("friends");
     expect(settings.pastTripsShow).toBe("latest");
+  });
+
+  it("keeps travel style in group trip ideas on until the phone opts out, and web reads the same state (#855, ADR-074)", async () => {
+    expect((await webPort.loadMySettings(world.member)).styleInGroupIdeas).toBe(true);
+
+    await webPort.updateStyleInGroupIdeas(world.member, false);
+    expect((await webPort.loadMySettings(world.member)).styleInGroupIdeas).toBe(false);
+    expect((await readTravelStyle(world.member)).styleInGroupIdeas).toBe(false);
+
+    await webPort.updateStyleInGroupIdeas(world.member, true);
+    expect((await webPort.loadMySettings(world.member)).styleInGroupIdeas).toBe(true);
   });
 
   it("drops a vibe tag that isn't in the seed list", async () => {

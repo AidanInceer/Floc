@@ -146,7 +146,7 @@ function Stamp({ trip }: { trip: OverviewTrip }) {
   const [, month, day] = trip.startDate?.split("-") ?? [];
   return (
     <>
-      <span className="absolute -bottom-2.5 -right-2.5 grid size-6 place-items-center rounded-full bg-sheet text-ink-soft opacity-0 shadow-lift ring-1 ring-rule transition-opacity group-hover/stamp:opacity-100 group-focus-visible/stamp:opacity-100 group-data-[open=true]/stamp:opacity-100">
+      <span className="absolute -bottom-2.5 -right-2.5 grid size-6 place-items-center rounded-full bg-sheet text-ink-soft opacity-0 shadow-lifted ring-1 ring-rule transition-opacity group-hover/stamp:opacity-100 group-focus-visible/stamp:opacity-100 group-data-[open=true]/stamp:opacity-100">
         <PencilIcon size={11} />
       </span>
       {trip.mark ? <TripMarkIcon mark={trip.mark} size={24} /> : <span className="size-6" />}

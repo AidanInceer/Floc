@@ -166,6 +166,15 @@ export function DatesKey() {
   );
 }
 
+export function MinePanel({ choice, children }: { choice: ReactNode; children?: ReactNode }) {
+  return (
+    <>
+      {choice ? <div className="hidden lg:block">{choice}</div> : null}
+      {children}
+    </>
+  );
+}
+
 export function Coverage({ isFree, start, end }: { isFree: (d: string) => boolean; start: string | null; end: string | null }) {
   const c = tripCoverage(isFree, start, end);
   if (!c) return null;

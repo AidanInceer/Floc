@@ -70,6 +70,14 @@ test("a pen-2 utility names the variable, not a class, and draws nothing", () =>
   assert.deepEqual(rules("a.tsx", "const wash = 'var(--pen-2)';"), []);
 });
 
+test("an ink-2, ink-3 or rule-2 utility has no theme token and draws nothing", () => {
+  assert.deepEqual(rules("a.tsx", '<b className="text-ink-2" />'), ["pen-2-class"]);
+  assert.deepEqual(rules("a.tsx", '<b className="sm:text-ink-3" />'), ["pen-2-class"]);
+  assert.deepEqual(rules("a.tsx", '<b className="border-rule-2" />'), ["pen-2-class"]);
+  assert.deepEqual(rules("a.tsx", '<b className="text-ink-soft text-ink-faint border-rule-strong" />'), []);
+  assert.deepEqual(rules("a.css", ".x { color: var(--ink-2); }"), []);
+});
+
 test("money is never approximate", () => {
   assert.deepEqual(rules("a.tsx", "<span>≈ {amount}</span>"), ["approx-money"]);
   assert.deepEqual(rules("a.tsx", "<span>~£40</span>"), ["approx-money"]);
