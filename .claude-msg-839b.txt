@@ -1,0 +1,7 @@
+#839: fix: connecting an AI app needs a confirmed email
+
+An account with an unconfirmed email could grant an AI app read access to its trips. /connect now asks for the email to be confirmed first, with a button to send the email again, and the consent step refuses Allow from an unconfirmed account on the server. Cancel still works.
+
+Closes AidanInceer/Floc#839
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

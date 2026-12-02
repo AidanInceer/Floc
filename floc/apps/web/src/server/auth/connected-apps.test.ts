@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import { beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { db, schema } from "@/db";
-import { agentViewer, disconnectApp, listConnectedApps, readConnectRequest } from "@/server/auth/connected-apps";
+import { agentViewer, disconnectApp, emailConfirmed, listConnectedApps, readConnectRequest } from "@/server/auth/connected-apps";
 import { migrateTestDb, resetDb, seedScenario, type Scenario } from "@/test/db";
 
 const CLIENT = "https://agent.example/client.json";
@@ -24,6 +24,21 @@ async function connect(userId: string, clientId: string, id: string) {
   await db.insert(schema.oauthConsent).values({ id, clientId, userId, scopes: '["floc:read"]', createdAt: new Date("2026-11-01") });
   await db.insert(schema.oauthRefreshToken).values({ id: `r-${id}`, token: `t-${id}`, clientId, userId, scopes: '["floc:read"]' });
 }
+
+describe("who may connect an app (#839)", () => {
+  it("is nobody whose email is not confirmed", async () => {
+    expect(await emailConfirmed(world.member)).toBe(false);
+  });
+
+  it("is someone whose email is confirmed", async () => {
+    await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.id, world.member));
+    expect(await emailConfirmed(world.member)).toBe(true);
+  });
+
+  it("is nobody who does not exist", async () => {
+    expect(await emailConfirmed("missing")).toBe(false);
+  });
+});
 
 describe("who an agent acts for (#354)", () => {
   it("is the person who said yes to that app", async () => {
