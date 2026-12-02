@@ -1,16 +1,15 @@
 "use client";
 
 import { useState, type ComponentProps } from "react";
-import { useFormStatus } from "react-dom";
 
 import { EventHead, EventWhen } from "@/components/days/event-sheet/event-head";
 import { EventTypeTiles } from "@/components/days/event-sheet/event-type-tiles";
 import { useEventAutosave } from "@/components/days/use-event-autosave";
 import { PlacePicker } from "@/components/social/place-picker";
-import { SubmitButton } from "@/components/system/client-ui";
 import { DialogClose } from "@/components/system/dialog";
-import { buttonClass, cx, panelBandClass, panelFieldClass, panelTitleClass } from "@/components/system/ui";
+import { Button, buttonClass, busyMark, cx, panelBandClass, panelFieldClass, panelTitleClass } from "@/components/system/ui";
 import type { DayEventType, TransportType } from "@/db/schema";
+import { saveStatusLabel, type EventSaveStatus } from "@/lib/days/event-save";
 import { TEXT_CAPS } from "@floc/core/text/text";
 
 export type PlaceSearch = ComponentProps<typeof PlacePicker>["search"];
@@ -35,18 +34,20 @@ export function EventForm({
   defaults,
   dateLabel,
   autosave = false,
+  onSaved,
 }: {
   action: (formData: FormData) => Promise<void>;
   searchPlaces: PlaceSearch;
   defaults: EventFormDefaults;
   dateLabel: string;
   autosave?: boolean;
+  onSaved?: () => void;
 }) {
   const [type, setType] = useState<DayEventType>(defaults.type ?? "activity");
   const [how, setHow] = useState<TransportType | null>(defaults.transportType ?? null);
   const [allDay, setAllDay] = useState(defaults.allDay ?? false);
   const [title, setTitle] = useState(defaults.title ?? "");
-  const { formRef, changed, formProps } = useEventAutosave({ autosave, eventId: defaults.eventId, action });
+  const { formRef, changed, formProps, status, retry } = useEventAutosave({ autosave, eventId: defaults.eventId, action, onSaved });
 
   const pickType = (next: DayEventType) => {
     setType(next);
@@ -64,7 +65,7 @@ export function EventForm({
         how={how}
         title={title}
         onTitle={setTitle}
-        aside={autosave ? <SaveStatus /> : null}
+        aside={autosave ? <SaveStatus status={status} onRetry={retry} /> : null}
         autoFocus={!autosave}
         when={
           <EventWhen
@@ -91,21 +92,37 @@ export function EventForm({
         <span className={cx(panelTitleClass, "mb-2")}>Notes</span>
         <textarea name="note" rows={2} maxLength={TEXT_CAPS.eventNote} defaultValue={defaults.note ?? ""} className={cx(panelFieldClass, "min-h-16 resize-y")} />
       </label>
-      {autosave ? null : (
-        <footer className="flex items-center justify-end gap-2 border-t border-rule px-5 py-3 max-sm:px-4">
-          <DialogClose className={buttonClass("secondary")}>Cancel</DialogClose>
-          <SubmitButton disabled={!title.trim()}>{defaults.eventId ? "Save event" : "Add event"}</SubmitButton>
-        </footer>
-      )}
+      {autosave ? null : <EventFooter status={status} canSave={Boolean(title.trim())} label={defaults.eventId ? "Save event" : "Add event"} />}
     </form>
   );
 }
 
-function SaveStatus() {
-  const { pending } = useFormStatus();
+function EventFooter({ status, canSave, label }: { status: EventSaveStatus; canSave: boolean; label: string }) {
+  const busy = status === "saving";
+  return (
+    <footer className="flex items-center justify-end gap-2 border-t border-rule px-5 py-3 max-sm:px-4">
+      {status === "failed" ? <span role="alert" className="mr-auto text-[13px] text-red">Could not save. Try again.</span> : null}
+      <DialogClose className={buttonClass("secondary")}>Cancel</DialogClose>
+      <Button type="submit" variant="primary" disabled={!canSave || busy} aria-busy={busy || undefined}>
+        {label}
+        {busyMark(busy)}
+      </Button>
+    </footer>
+  );
+}
+
+function SaveStatus({ status, onRetry }: { status: EventSaveStatus; onRetry: () => void }) {
   return (
     <span className="opacity-75" role="status" aria-live="polite">
-      {pending ? "Saving…" : "Saved"}
+      {saveStatusLabel(status)}
+      {status === "failed" ? (
+        <>
+          {" "}
+          <button type="button" onClick={onRetry} className="underline">
+            Retry
+          </button>
+        </>
+      ) : null}
     </span>
   );
 }
