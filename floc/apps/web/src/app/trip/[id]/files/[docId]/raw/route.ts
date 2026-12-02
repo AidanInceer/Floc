@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 
-import { requireTripAccess } from "@/server/access";
+import { findTripAccess, getSession } from "@/server/access";
 import { readDocument } from "@/server/documents/document-store";
 import { liveDocument } from "@/server/documents/documents";
 import { viewTokenHolds } from "@/server/documents/view-link";
@@ -14,11 +14,16 @@ export async function GET(
   if (!Number.isInteger(documentId)) notFound();
 
   const token = new URL(request.url).searchParams.get("t");
-  const doc = token
-    ? viewTokenHolds(token, documentId)
-      ? await liveDocument(documentId)
-      : undefined
-    : await (await requireTripAccess(id)).document(documentId);
+  let doc;
+  if (token) {
+    doc = viewTokenHolds(token, documentId) ? await liveDocument(documentId) : undefined;
+  } else {
+    const viewer = (await getSession())?.user;
+    if (!viewer) return new Response(null, { status: 401 });
+    const access = await findTripAccess(Number(id), viewer.id);
+    if (!access) return new Response(null, { status: 404 });
+    doc = await access.document(documentId).catch(() => undefined);
+  }
   if (!doc || doc.tripId !== Number(id)) notFound();
 
   const bytes = await readDocument(doc.storageKey);
@@ -28,7 +33,7 @@ export async function GET(
     headers: {
       "Content-Type": doc.mimeType,
       "Content-Length": String(bytes.length),
-      "Content-Disposition": `inline; filename="${doc.name.replace(/[^\x20-\x7e]/g, "_").replace(/"/g, "")}"; filename*=UTF-8''${encodeURIComponent(doc.name)}`,
+      "Content-Disposition": `inline; filename="${doc.name.replace(/[^\x20-\x7e]/g, "_").replace(/["\\]/g, "")}"; filename*=UTF-8''${encodeURIComponent(doc.name)}`,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
       "Content-Security-Policy": "default-src 'none'; sandbox",

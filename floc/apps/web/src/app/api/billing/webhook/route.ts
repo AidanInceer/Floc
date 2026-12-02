@@ -5,6 +5,7 @@ import {
   stripe,
   userIdForCustomer,
 } from "@/server/billing/billing";
+import { readCappedText, STRIPE_WEBHOOK_BODY_BYTES, tooLarge } from "@/server/http/request-body";
 
 export const runtime = "nodejs";
 
@@ -16,7 +17,8 @@ export async function POST(request: Request): Promise<Response> {
   const signature = request.headers.get("stripe-signature");
   if (!signature) return new Response("Unsigned", { status: 400 });
 
-  const body = await request.text();
+  const body = await readCappedText(request, STRIPE_WEBHOOK_BODY_BYTES);
+  if (body === null) return tooLarge();
 
   let event: Stripe.Event;
   try {

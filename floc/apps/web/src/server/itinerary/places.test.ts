@@ -41,6 +41,13 @@ describe("searching for a place", () => {
     await Promise.all([first, second]);
   });
 
+  it("names Floc and its site, never a person, in the User-Agent (#843)", async () => {
+    const fetchMock = answer(porto);
+    await searchPlaces("Tavira");
+    const init = (fetchMock.mock.calls[0] as unknown[])[1] as { headers: Record<string, string> };
+    expect(init.headers["User-Agent"]).toBe("Floc https://floc.live");
+  });
+
   it("answers nothing and logs it when the provider cannot be reached", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => { throw new TypeError("fetch failed"); }));
     const { result, lines } = await capturedLogAsync(() => searchPlaces("Sintra"));

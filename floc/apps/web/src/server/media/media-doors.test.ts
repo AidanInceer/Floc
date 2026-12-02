@@ -141,10 +141,12 @@ describe("the viewing door", () => {
 
   it("hides it from an outsider, with or without a token", async () => {
     const id = await savedPhoto();
-    await expectNotFound(() => get(id, `?t=${mintMediaToken("view", world.outsider, trip())}`));
-    await expectNotFound(() => get(id, "?t=forged"));
+    expect((await get(id, `?t=${mintMediaToken("view", world.outsider, trip())}`)).status).toBe(404);
+    expect((await get(id, "?t=forged")).status).toBe(404);
     signIn(world.outsider);
-    await expectNotFound(() => get(id));
+    expect((await get(id)).status).toBe(404);
+    signIn(null);
+    expect((await get(id)).status).toBe(401);
   });
 
   it("is not found for a bad id, a deleted picture or a lost file", async () => {

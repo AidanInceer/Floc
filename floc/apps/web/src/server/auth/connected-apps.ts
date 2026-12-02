@@ -59,7 +59,8 @@ export async function readConnectRequest(
   query: URLSearchParams,
 ): Promise<{ name: string; host: string | null; returnsTo: string | null } | null> {
   const clientId = query.get("client_id");
-  if (!clientId || Number(query.get("exp")) * 1000 < Date.now()) return null;
+  const expires = Number(query.get("exp")) * 1000;
+  if (!clientId || !Number.isFinite(expires) || expires < Date.now()) return null;
   const client = await db
     .select({ name: oauthClient.name, disabled: oauthClient.disabled })
     .from(oauthClient)
