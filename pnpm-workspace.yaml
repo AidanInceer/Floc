@@ -55,6 +55,13 @@ overrides:
   # GHSA-hqq3-7jhf-c5jx and GHSA-5x38-2vff-x55p — TLS stack exhaustion and an X.509
   # basicConstraints bypass. Reached only through @expo/cli; patched in 1.4.1.
   node-forge: ^1.4.1
+  # GHSA-ghv9-86vm-4v8m (critical) — cross-spawn 7.0.x is vulnerable; reached through
+  # ESLint. Patched in 7.1.0.
+  cross-spawn@>=7.0.0 <7.1.0: ^7.1.0
+  # GHSA-37g9-w4hg-h9qr — ws below 8.23.0 and 7.5.14 is vulnerable. Reached through the
+  # web app, @expo/cli and @react-native/dev-middleware; each major keeps its own floor.
+  ws@>=8.0.0 <8.23.0: ^8.23.0
+  ws@>=7.0.0 <7.5.14: ^7.5.14
 
 # The one thing an override cannot answer: an advisory with NO patched version.
 #
