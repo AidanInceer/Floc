@@ -68,7 +68,7 @@ export function TripTabs({ tripId, clusters, children }: { tripId: number; clust
                 <span className="trip-tab-icon inline-flex size-[26px] items-center justify-center rounded-sm">
                   <NavGlyph name={tab.key} />
                 </span>
-                <span className="sr-only sm:not-sr-only">{tab.label}</span>
+                <span className="sr-only in-aria-[current=page]:not-sr-only sm:not-sr-only">{tab.label}</span>
                 <PendingMark />
               </Link>
             ))}

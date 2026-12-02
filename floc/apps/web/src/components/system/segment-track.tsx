@@ -1,13 +1,15 @@
 "use client";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ComponentProps, type KeyboardEvent, type ReactNode } from "react";
+
+import { stepIndex } from "@/lib/keyboard-nav";
 
 import { cx, segmentTrack, trackSegmentClass } from "./ui";
 
 type Box = { left: number; top: number; width: number; height: number; slide: boolean };
 
 const useIsoLayoutEffect = typeof window === "undefined" ? useEffect : useLayoutEffect;
-const CHOSEN = '[aria-pressed="true"], [aria-selected="true"], [aria-current], label:has(:checked)';
+const CHOSEN = '[aria-pressed="true"], [aria-selected="true"], [aria-checked="true"], [aria-current], label:has(:checked)';
 const same = (a: Box | null, b: Box | null) =>
   a?.left === b?.left && a?.top === b?.top && a?.width === b?.width && a?.height === b?.height;
 
@@ -83,14 +85,28 @@ export function PillToggle<T extends string>({
   onChange: (value: T) => void;
   className?: string;
 }) {
+  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    const radios = Array.from(event.currentTarget.querySelectorAll<HTMLElement>("[role=radio]"));
+    const next = stepIndex(event.key, radios.indexOf(event.target as HTMLElement), radios.length);
+    if (next === null || !radios.includes(event.target as HTMLElement)) return;
+    event.preventDefault();
+    onChange(options[next].value);
+    radios[next].focus();
+  };
   return (
-    <SegmentTrack role="tablist" aria-label={label} className={cx("flex w-full items-center gap-1", className)}>
+    <SegmentTrack
+      role="radiogroup"
+      aria-label={label}
+      onKeyDown={onKeyDown}
+      className={cx("flex w-full items-center gap-1", className)}
+    >
       {options.map((opt) => (
         <button
           key={opt.value}
           type="button"
-          role="tab"
-          aria-selected={opt.value === value}
+          role="radio"
+          aria-checked={opt.value === value}
+          tabIndex={opt.value === value ? 0 : -1}
           onClick={() => onChange(opt.value)}
           className={cx(trackSegmentClass(opt.value === value), "flex-1 whitespace-nowrap px-4 py-1.5 text-sm")}
         >

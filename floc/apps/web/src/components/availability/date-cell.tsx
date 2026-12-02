@@ -35,6 +35,7 @@ export type DateCellProps = {
   press: ((e: React.PointerEvent) => void) | null;
   activate: (() => void) | null;
   selected?: boolean;
+  tabIndex?: number;
 };
 
 function MineDisc({ onTrip, liked }: { onTrip: boolean; liked: boolean }) {
@@ -94,6 +95,7 @@ export function DateCell(p: DateCellProps) {
       aria-label={p.label}
       title={p.label}
       aria-selected={p.selected}
+      tabIndex={p.tabIndex}
       onPointerDown={p.press ?? undefined}
       onClick={(e) => {
         if (e.detail === 0 || !p.press) p.activate?.();

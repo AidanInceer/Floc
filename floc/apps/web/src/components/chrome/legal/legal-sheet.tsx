@@ -5,7 +5,7 @@ import { useCallback, useLayoutEffect, useRef, type ReactNode } from "react";
 
 import { Button } from "@/components/system/ui";
 import { CrossIcon } from "@/components/system/icons";
-import { legalLinkFor, riseFrom } from "@/lib/legal/legal-sheet";
+import { closeGate, legalLinkFor, riseFrom } from "@/lib/legal/legal-sheet";
 
 import { LegalBar } from "./legal-bar";
 import "./legal-sheet.css";
@@ -31,11 +31,12 @@ export function LegalSheet({ children }: { children: ReactNode }) {
   const router = useRouter();
   const link = legalLinkFor(usePathname());
   const ref = useRef<HTMLDialogElement>(null);
-  const closing = useRef(false);
+  const gate = useRef(closeGate());
   const open = link !== null;
 
   useLayoutEffect(() => {
     if (!open) return;
+    gate.current.reset();
     const sheet = ref.current!;
     const opener = document.activeElement as HTMLElement | null;
     const unlock = lockScroll();
@@ -53,8 +54,7 @@ export function LegalSheet({ children }: { children: ReactNode }) {
   }, [open]);
 
   const close = useCallback(() => {
-    if (closing.current) return;
-    closing.current = true;
+    if (!gate.current.enter()) return;
     const sheet = ref.current!;
     measure(sheet);
     delete sheet.dataset.open;

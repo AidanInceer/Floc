@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { legalLinkFor, riseFrom } from "./legal-sheet";
+import { closeGate, legalLinkFor, riseFrom } from "./legal-sheet";
 
 describe("legalLinkFor", () => {
   it("finds the legal page a path shows", () => {
@@ -25,5 +25,20 @@ describe("riseFrom", () => {
 
   it("never starts above its resting place", () => {
     expect(riseFrom({ barTop: 20, sheetTop: 56, viewport: 900 })).toBe(0);
+  });
+});
+
+describe("closeGate", () => {
+  it("lets the first close through and blocks a second", () => {
+    const gate = closeGate();
+    expect(gate.enter()).toBe(true);
+    expect(gate.enter()).toBe(false);
+  });
+
+  it("lets a close through again after the sheet reopens", () => {
+    const gate = closeGate();
+    gate.enter();
+    gate.reset();
+    expect(gate.enter()).toBe(true);
   });
 });

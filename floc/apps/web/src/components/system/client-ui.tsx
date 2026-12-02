@@ -18,6 +18,7 @@ import { usePathname, useSearchParams } from "next/navigation";
 import { Button, Card, ErrorText, busyMark, cx, iconButtonClass } from "./ui";
 import { CheckIcon, MoreIcon } from "./icons";
 import { saveError } from "@/lib/forms/save-result";
+import { stepIndex } from "@/lib/keyboard-nav";
 
 const SheetCloseContext = createContext<(() => void) | null>(null);
 
@@ -416,6 +417,8 @@ function copyAnnouncement(status: "idle" | "copied" | "failed", item: string, va
   return "";
 }
 
+const MENU_ITEMS = "[role=\"menuitem\"], a[href], button:not([disabled])";
+
 export function Menu({
   label,
   children,
@@ -438,6 +441,7 @@ export function Menu({
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const menuId = useId();
   const pathname = usePathname();
   const query = useSearchParams().toString();
@@ -475,7 +479,17 @@ export function Menu({
       if (!wrapRef.current?.contains(e.target as Node)) setOpen(false);
     };
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setOpen(false);
+      if (e.key === "Escape") {
+        setOpen(false);
+        triggerRef.current?.focus();
+        return;
+      }
+      const items = Array.from(panelRef.current?.querySelectorAll<HTMLElement>(MENU_ITEMS) ?? []);
+      const at = items.indexOf(document.activeElement as HTMLElement);
+      const next = at < 0 ? null : stepIndex(e.key, at, items.length, "vertical");
+      if (next === null) return;
+      e.preventDefault();
+      items[next].focus();
     };
     document.addEventListener("pointerdown", onPointerDown);
     document.addEventListener("keydown", onKeyDown);
@@ -488,6 +502,7 @@ export function Menu({
   return (
     <div ref={wrapRef} className={cx(anchor === "trigger" && "relative", open && "z-[1200]")}>
       <button
+        ref={triggerRef}
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-haspopup="menu"
