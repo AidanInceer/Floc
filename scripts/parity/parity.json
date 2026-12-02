@@ -484,6 +484,9 @@
     "settings.get": {
       "mobile": "yes"
     },
+    "settings.groupIdeas": {
+      "mobile": "yes"
+    },
     "settings.identity": {
       "mobile": "yes"
     },

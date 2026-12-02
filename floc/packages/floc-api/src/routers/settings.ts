@@ -50,6 +50,12 @@ export const settingsRouter = router({
       await ctx.port.updatePrivacy(ctx.viewer.id, input);
     }),
 
+  groupIdeas: protectedProcedure
+    .input(z.object({ on: z.boolean() }))
+    .mutation(async ({ ctx, input }) => {
+      await ctx.port.updateStyleInGroupIdeas(ctx.viewer.id, input.on);
+    }),
+
   vibeTags: protectedProcedure
     .input(z.object({ tags: z.array(z.enum(VIBE_TAGS)).max(VIBE_TAGS.length) }))
     .mutation(async ({ ctx, input }) => {
