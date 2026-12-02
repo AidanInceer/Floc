@@ -1,6 +1,7 @@
 const CLIENT_IP_HEADER = "x-real-ip";
 
 export const SHARED_CHECK_MS = 5_000;
+export const MAX_RECENT_CHECKS = 500;
 
 type Check = { at: number; userId: Promise<string | null> };
 
@@ -29,8 +30,15 @@ export function sessionResolver(origin: string, fetchFn: typeof fetch = fetch, n
     const key = `${ip ?? ""}\n${cookie}`;
     const held = recent.get(key);
     if (held) return held.userId;
-    const userId = ask(cookie, ip);
-    recent.set(key, { at, userId });
-    return userId;
+    if (recent.size >= MAX_RECENT_CHECKS) recent.delete(recent.keys().next().value as string);
+    const check: Check = {
+      at,
+      userId: ask(cookie, ip).then((id) => {
+        if (id === null && recent.get(key) === check) recent.delete(key);
+        return id;
+      }),
+    };
+    recent.set(key, check);
+    return check.userId;
   };
 }

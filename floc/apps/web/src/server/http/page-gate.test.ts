@@ -2,7 +2,7 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 
 import { describe, expect, it, vi } from "vitest";
 
-import { isLimitedRead, limitReads } from "./page-gate";
+import { isLimitedRead, limitReads, upgradeAllowed } from "./page-gate";
 import { writeLimiter } from "./write-limiter";
 
 function request(method: string, url: string, realIp?: string): IncomingMessage {
@@ -45,6 +45,24 @@ describe("the page gate", () => {
       gate(request("POST", "/trips", "203.0.113.9"), response() as unknown as ServerResponse);
     }
     expect(handle).toHaveBeenCalledTimes(6);
+  });
+
+  it("lets a socket upgrade through until its address spends the read allowance, then refuses", () => {
+    const reads = writeLimiter({ capacity: 2, perSecond: 0.001 });
+    const answers = [1, 2, 3].map(() => upgradeAllowed(request("GET", "/live/notes", "203.0.113.9"), reads));
+    expect(answers).toEqual([true, true, false]);
+    expect(upgradeAllowed(request("GET", "/live/notes", "198.51.100.4"), reads)).toBe(true);
+  });
+
+  it("shares one upgrade allowance across a whole IPv6 /64", () => {
+    const reads = writeLimiter({ capacity: 1, perSecond: 0.001 });
+    expect(upgradeAllowed(request("GET", "/live/notes", "2001:db8:1:2::1"), reads)).toBe(true);
+    expect(upgradeAllowed(request("GET", "/live/notes", "2001:db8:1:2:ffff::9"), reads)).toBe(false);
+  });
+
+  it("never limits an upgrade from this machine", () => {
+    const reads = writeLimiter({ capacity: 1 });
+    for (let i = 0; i < 3; i++) expect(upgradeAllowed(request("GET", "/live/notes"), reads)).toBe(true);
   });
 
   it("counts pages, data and images, and leaves built files and machine calls alone", () => {
