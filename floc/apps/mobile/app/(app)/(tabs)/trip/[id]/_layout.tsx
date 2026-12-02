@@ -3,11 +3,13 @@ import { Stack, useLocalSearchParams, usePathname, useRouter } from "expo-router
 import { useEffect } from "react";
 
 import { useTheme } from "@/components/system/theme";
+import { Failed } from "@/components/system/ui";
 import { TripHeader, type Section } from "@/components/trip/trip-header";
 import { useTripLive } from "@/components/trip/use-trip-live";
 import { WelcomeGate } from "@/components/onboarding/welcome-sheet";
 import { trpc } from "@/lib/api";
 import { viewerBalance } from "@/lib/balance";
+import { tripLoad } from "@/lib/trip/trip-load";
 import { useSession } from "@/lib/auth";
 
 const SECTIONS: Section[] = [
@@ -51,12 +53,16 @@ export default function TripLayout() {
     router.replace(`/trip/${tripId}/${route}` as never);
   };
 
+  const load = tripLoad({ isError: trip.isError, hasData: Boolean(trip.data), error: trip.error });
+
   useEffect(() => {
-    if (trip.isError) router.replace("/trips");
-  }, [trip.isError, router]);
+    if (load === "leave") router.replace("/trips");
+  }, [load, router]);
 
   const name = trip.data?.name ?? "Trip";
   const onOverview = sectionOf(pathname, tripId) === "";
+
+  if (load === "retry") return <Failed onRetry={() => trip.refetch()} />;
 
   return (
     <>
