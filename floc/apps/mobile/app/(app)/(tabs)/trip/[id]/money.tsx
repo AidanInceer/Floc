@@ -22,6 +22,7 @@ import { useSession } from "@/lib/auth";
 import { ledgerCurrency } from "@/lib/balance";
 import { editStart, peopleOnExpense } from "@floc/core/money/edit-start";
 import { shareLine } from "@/lib/money/share-line";
+import { deleteExpensePrompt } from "@/lib/money/delete-prompt";
 import { fonts, size, space } from "@/lib/theme";
 import type { Ledger } from "@floc/api/port";
 import { clearedDebts } from "@floc/core/money/cleared-debts";
@@ -253,7 +254,10 @@ function ExpensesView({ switcher }: { switcher: React.ReactNode }) {
             busy={write.isPending || remove.isPending}
             onSave={save}
             onCancel={close}
-            onDelete={() => remove.mutate({ tripId, expenseId: editingExpense.id })}
+            onDelete={() => {
+              const prompt = deleteExpensePrompt(editingExpense.description, () => remove.mutate({ tripId, expenseId: editingExpense.id }));
+              Alert.alert(prompt.title, prompt.message, prompt.buttons);
+            }}
           />
         ) : null}
       </EventSheet>

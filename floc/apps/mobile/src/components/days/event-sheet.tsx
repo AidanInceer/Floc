@@ -54,6 +54,7 @@ export function EventSheet({
         </View>
 
         <ScrollView
+          keyboardShouldPersistTaps="handled"
           contentContainerStyle={{
             padding: space.lg,
             paddingBottom: insets.bottom + space.lg,
