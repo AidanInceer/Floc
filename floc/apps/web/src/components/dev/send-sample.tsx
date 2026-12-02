@@ -11,7 +11,7 @@ export function SendSample({ sampleKey }: { sampleKey: string }) {
   return (
     <form action={action} className="flex items-center gap-3">
       <input type="hidden" name="key" value={sampleKey} />
-      {result ? <span className="font-mono text-xs text-ink-2" role="status">{result}</span> : null}
+      {result ? <span className="font-mono text-xs text-ink-soft" role="status">{result}</span> : null}
       <SubmitButton variant="secondary">Send to me</SubmitButton>
     </form>
   );

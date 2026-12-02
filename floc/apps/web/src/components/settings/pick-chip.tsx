@@ -9,7 +9,7 @@ export function PickChip({ label, on, onPress }: { label: string; on: boolean; o
       onClick={onPress}
       className={cx(
         "inline-grid h-[30px] place-items-center rounded-sm border px-3 text-[13px] transition-colors duration-220 ease-(--ease)",
-        on ? "border-pen-edge bg-pen-soft text-pen-deep" : "border-rule-2 text-ink-soft hover:border-pen",
+        on ? "border-pen-edge bg-pen-soft text-pen-deep" : "border-rule-strong text-ink-soft hover:border-pen",
       )}
     >
       <span className="invisible col-start-1 row-start-1 inline-flex items-center gap-1.5" aria-hidden>

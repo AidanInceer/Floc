@@ -166,7 +166,7 @@ export default async function OverviewPage({
             google={google}
             lines={google ? legRoutes(route) : null}
           />
-          <div data-overview-card className="relative z-10 bg-sheet lg:col-start-2 lg:m-5 lg:self-start lg:rounded-md lg:shadow-lift lg:ring-1 lg:ring-rule">
+          <div data-overview-card className="relative z-10 bg-sheet lg:col-start-2 lg:m-5 lg:self-start lg:rounded-md lg:shadow-lifted lg:ring-1 lg:ring-rule">
             <OverviewCard
               trip={{
                 id: tripId,

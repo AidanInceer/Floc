@@ -293,7 +293,7 @@ export function ConfirmSubmit({
           >
             {message}
           </p>
-          {detail ? <p className="mt-2 text-sm text-ink-2">{detail}</p> : null}
+          {detail ? <p className="mt-2 text-sm text-ink-soft">{detail}</p> : null}
           <div className="mt-6 flex flex-col-reverse gap-2 sm:flex-row sm:flex-wrap sm:justify-end">
             <Button
               type="button"

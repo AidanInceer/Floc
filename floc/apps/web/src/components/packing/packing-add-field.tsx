@@ -45,7 +45,7 @@ export function PackingAddField({ add, label: name = "Add to your bag" }: { add:
           value={category}
           onChange={(e) => setPicked(e.target.value as PackCategory)}
           className={cx(
-            "peer h-full appearance-none bg-transparent pl-2 pr-6 font-mono text-sm text-ink-2 outline-none sm:pl-3 sm:pr-8",
+            "peer h-full appearance-none bg-transparent pl-2 pr-6 font-mono text-sm text-ink-soft outline-none sm:pl-3 sm:pr-8",
             "hover:bg-pen-soft hover:text-pen-deep focus-visible:bg-pen-soft focus-visible:text-pen-deep focus-visible:outline-none",
           )}
         >
@@ -55,7 +55,7 @@ export function PackingAddField({ add, label: name = "Add to your bag" }: { add:
             </option>
           ))}
         </select>
-        <ChevronIcon direction="down" size={11} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-ink-2 peer-hover:text-pen-deep peer-focus-visible:text-pen-deep sm:right-3" />
+        <ChevronIcon direction="down" size={11} className="pointer-events-none absolute right-2 top-1/2 -translate-y-1/2 text-ink-soft peer-hover:text-pen-deep peer-focus-visible:text-pen-deep sm:right-3" />
       </label>
       <SubmitButton
         variant={filled ? "primary" : "secondary"}

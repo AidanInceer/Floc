@@ -39,7 +39,7 @@ export function PhotosCard({ tripId, view }: { tripId: number; view: MediaView }
         <span className="nums min-w-0 flex-1 truncate text-xs text-ink-faint">{summary(view)}</span>
       </header>
       {upload.line || upload.error ? (
-        <div className="mb-2 text-xs text-ink-2">
+        <div className="mb-2 text-xs text-ink-soft">
           {upload.line}
           <ErrorText>{upload.error}</ErrorText>
         </div>
