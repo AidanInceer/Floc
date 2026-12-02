@@ -511,7 +511,9 @@ export const webPort: FlocPort = {
   },
 
   async updateEvent(viewerId, tripId, eventId, input) {
-    await saveEvent(await scoped(viewerId, tripId), { eventId }, input);
+    const access = await scoped(viewerId, tripId);
+    const { placeId } = await access.event(eventId);
+    await saveEvent(access, { eventId }, { ...input, placeId });
   },
 
   async deleteEvent(viewerId, tripId, eventId) {
