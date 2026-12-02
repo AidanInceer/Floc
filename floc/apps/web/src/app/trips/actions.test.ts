@@ -71,14 +71,12 @@ describe("creating a trip", () => {
     expect(ideas.every((i) => i.createdBy === world.admin)).toBe(true);
   });
 
-  it("refuses a trip with no name", async () => {
-    await expect(createTrip(form({ name: "  " }))).rejects.toThrow("A trip needs a name");
+  it("hands back the refusal for a trip with no name, so the modal can show it (#850)", async () => {
+    expect(await createTrip(form({ name: "  " }))).toEqual({ error: "A trip needs a name." });
   });
 
   it("refuses a date that is not a day, rather than dropping it", async () => {
-    await expect(createTrip(form({ name: "Rome", startDate: "2026-02-31" }))).rejects.toThrow(
-      "Those dates aren't days",
-    );
+    expect(await createTrip(form({ name: "Rome", startDate: "2026-02-31" }))).toEqual({ error: "Those dates aren't days." });
   });
 
   it("sends a signed-out visitor to log in", async () => {
