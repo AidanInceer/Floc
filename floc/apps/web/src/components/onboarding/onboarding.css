@@ -14,3 +14,6 @@
     animation: none;
   }
 }
+:root[data-motion="still"] .step-modal .step-in {
+  animation: none;
+}

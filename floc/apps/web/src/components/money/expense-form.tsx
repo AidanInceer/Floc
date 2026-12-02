@@ -335,7 +335,7 @@ export function ExpenseForm({
                         className={cx(
                           "flex h-[18px] w-[18px] flex-none items-center justify-center rounded-sm border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-pen",
                           isIn
-                            ? "border-pen bg-pen text-white"
+                            ? "border-pen bg-pen text-sheet"
                             : "border-rule-strong bg-sheet",
                         )}
                       >

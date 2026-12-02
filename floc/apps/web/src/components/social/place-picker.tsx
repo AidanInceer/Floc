@@ -134,9 +134,9 @@ export function PlacePicker({
   if (look === "box") return <Field label={label} hint={hint}>{inner}</Field>;
   return (
     <label className="block">
-      <span className={look === "display" ? "mb-1 block font-mono text-xs opacity-75" : cx(panelTitleClass, "mb-2")}>{label}</span>
+      <span className={look === "display" ? "mb-1 block font-mono text-xs" : cx(panelTitleClass, "mb-2")}>{label}</span>
       {inner}
-      {hint ? <span className="mt-1 block text-xs opacity-75">{hint}</span> : null}
+      {hint ? <span className="mt-1 block text-xs text-ink-soft">{hint}</span> : null}
     </label>
   );
 }

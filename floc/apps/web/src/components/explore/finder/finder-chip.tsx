@@ -28,7 +28,7 @@ export function FinderChip({
       )}
     >
       {children}
-      {count === undefined ? null : <span className={cx("nums text-[11px]", on ? "opacity-70" : "text-ink-faint")}>{count}</span>}
+      {count === undefined ? null : <span className={cx("nums text-[11px]", on ? undefined : "text-ink-faint")}>{count}</span>}
     </button>
   );
 }

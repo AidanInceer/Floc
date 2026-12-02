@@ -11,7 +11,7 @@ import { readCountryCode } from "@floc/core/people/countries";
 import { bounded, LIMITS } from "@/server/limits";
 import { shortPlace } from "@floc/core/itinerary/names/place-name";
 
-const USER_AGENT = "Floc (aidaninceer0@gmail.com)";
+const USER_AGENT = "Floc https://floc.live";
 
 const NOMINATIM_SEARCH = "https://nominatim.openstreetmap.org/search";
 

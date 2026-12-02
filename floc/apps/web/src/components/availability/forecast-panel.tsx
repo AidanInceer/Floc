@@ -113,7 +113,7 @@ function DayHours({ date, day, points, back }: { date: IsoDate; day: DailyForeca
         <span className="text-ink-soft">
           <WeatherGlyph condition={day.condition} size={30} />
         </span>
-        <b className="nums font-display text-[39px] font-semibold leading-none tracking-[-0.02em]">{day.hi}°</b>
+        <b className="nums text-[39px] font-semibold leading-none tracking-[-0.02em]">{day.hi}°</b>
         <span className="text-[13px] leading-snug text-ink-soft">
           {day.label}
           <br />

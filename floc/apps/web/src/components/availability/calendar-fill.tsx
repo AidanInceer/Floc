@@ -6,7 +6,7 @@ import { useCalendarFill, type CalendarFillResult, type CalendarFillState, type 
 import { CheckIcon, PencilIcon } from "@/components/system/icons";
 import { GoogleCalendarIcon } from "@/components/system/icons/google-calendar";
 import { Menu } from "@/components/system/client-ui";
-import { menuItemClass } from "@/components/system/ui";
+import { busyMark, menuItemClass } from "@/components/system/ui";
 import { countWord } from "@floc/core/text/count-word";
 
 import "@/components/auth/account-ui.css";
@@ -25,7 +25,8 @@ function GoogleCalendarButton({ reading, onClick }: { reading: boolean; onClick:
       className="lift flex w-full items-center justify-center gap-2.5 whitespace-nowrap rounded-sm border border-[#747775] bg-white px-3 py-2.5 text-sm font-medium text-[#1f1f1f] disabled:pointer-events-none disabled:opacity-60"
     >
       <GoogleCalendarIcon size={18} />
-      {reading ? "Reading your calendar…" : LABEL}
+      {LABEL}
+      {busyMark(reading)}
     </button>
   );
 }
@@ -67,7 +68,8 @@ function CalendarMenuItem({ reading, onFill }: { reading: boolean; onFill: () =>
     >
       <button type="submit" disabled={reading} className={`${menuItemClass} !flex items-center gap-2 disabled:opacity-60`}>
         <GoogleCalendarIcon size={14} />
-        {reading ? "Reading your calendar…" : LABEL}
+        {LABEL}
+        {busyMark(reading)}
       </button>
     </form>
   );

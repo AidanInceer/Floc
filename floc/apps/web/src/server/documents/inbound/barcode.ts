@@ -66,13 +66,17 @@ async function pdfTexts(zxing: Reader, bytes: Uint8Array): Promise<string[]> {
   const pdf = await getDocumentProxy(new Uint8Array(bytes));
   const texts: string[] = [];
   let looked = 0;
-  for (let page = 1; page <= Math.min(pdf.numPages, MAX_PAGES) && looked < MAX_PICTURES; page += 1) {
-    for (const picture of await extractImages(pdf, page)) {
-      const rgba = toRgba(picture);
-      if (!rgba || looked >= MAX_PICTURES) continue;
-      looked += 1;
-      texts.push(...(await textsIn(zxing, rgba)));
+  try {
+    for (let page = 1; page <= Math.min(pdf.numPages, MAX_PAGES) && looked < MAX_PICTURES; page += 1) {
+      for (const picture of await extractImages(pdf, page)) {
+        const rgba = toRgba(picture);
+        if (!rgba || looked >= MAX_PICTURES) continue;
+        looked += 1;
+        texts.push(...(await textsIn(zxing, rgba)));
+      }
     }
+  } finally {
+    await pdf.loadingTask.destroy();
   }
   return texts;
 }

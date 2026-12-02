@@ -24,7 +24,7 @@ function ToDoStrip() {
     <div className="flex items-center gap-4 rounded-md bg-sheet px-4 py-2.5 shadow-raised ring-1 ring-rule">
       <SortCubes total={6} filled={1} />
       <span className="shrink-0 text-sm text-ink-soft">
-        <b className="nums font-display text-[17px] text-ink">1</b> of 6 done
+        <b className="nums text-[17px] text-ink">1</b> of 6 done
       </span>
       <span className="min-w-0 flex-1 truncate text-sm text-ink-faint">
         Next for you: <b className="font-medium text-ink">Mark the days you can do</b>

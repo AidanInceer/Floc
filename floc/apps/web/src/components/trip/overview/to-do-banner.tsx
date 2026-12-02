@@ -30,7 +30,7 @@ export function ToDoBanner({ tripId, list }: { tripId: number; list: ToDoList })
         <div onClick={toggleFromStrip} className="flex min-h-10 cursor-pointer flex-wrap items-center gap-x-4 gap-y-2">
           <SortCubes total={total} filled={sorted} />
           <span className="flex-none text-sm text-ink-soft">
-            <b className="nums font-display text-[17px] text-ink">{sorted}</b> of {total} done
+            <b className="nums text-[17px] text-ink">{sorted}</b> of {total} done
           </span>
           <span className="order-3 min-w-0 basis-full text-sm text-ink-faint sm:order-none sm:flex-1 sm:basis-auto sm:truncate">
             {next.mine ? "Next for you:" : "Next:"} <b className="font-medium text-ink">{next.text}</b>

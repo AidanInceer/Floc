@@ -129,3 +129,5 @@
   .explore-pin i,
   .explore-pin span { transition: none; }
 }
+:root[data-motion="still"] .explore-pin i,
+:root[data-motion="still"] .explore-pin span { transition: none; }

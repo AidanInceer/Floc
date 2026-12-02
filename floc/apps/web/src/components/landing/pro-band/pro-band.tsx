@@ -60,7 +60,7 @@ export function ProBand({ prices, signedIn }: { prices: PlanPrice[]; signedIn: b
           <div>
             <div className="mb-8 max-w-[36rem]">
               <h2 id="pro-band-h" className="band-title text-balance">Pro, for anyone who wants it.</h2>
-              <p className="mt-3.5 max-w-[30rem] text-[17px] leading-normal opacity-75">
+              <p className="mt-3.5 max-w-[30rem] text-[17px] leading-normal">
                 Everyone on the trip uses Floc free. Pro adds tools that only you see.
               </p>
             </div>

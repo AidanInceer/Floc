@@ -71,4 +71,6 @@
     .tour-tile, .tour-glyph, .tour-tab, .tour-pane { transition-duration: 0.01ms; transition-delay: 0s; }
     .tour-text[data-fresh] .tour-rv, .tour-text[data-fresh] .tour-bub, .tour-rise { animation: none; }
   }
+  :root[data-motion="still"] :is(.tour-tile, .tour-glyph, .tour-tab, .tour-pane) { transition-duration: 0.01ms; transition-delay: 0s; }
+  :root[data-motion="still"] :is(.tour-text[data-fresh] .tour-rv, .tour-text[data-fresh] .tour-bub, .tour-rise) { animation: none; }
 }

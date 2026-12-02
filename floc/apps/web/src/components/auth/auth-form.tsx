@@ -7,7 +7,7 @@ import { useState, type FormEvent } from "react";
 import { signIn, signUp } from "@/lib/auth-client";
 import { isValidEmail, passwordWeakness } from "@floc/core/text/credentials";
 import { localPath } from "@floc/core/text/local-path";
-import { Button, ErrorText, Field, Input, Stack } from "@/components/system/ui";
+import { Button, ErrorText, Field, Input, Stack, busyMark } from "@/components/system/ui";
 
 export function AuthForm({
   mode,
@@ -177,13 +177,8 @@ export function AuthForm({
             disabled={busy}
             className="w-full"
           >
-            {busy
-              ? mode === "signup"
-                ? "Creating…"
-                : "Signing in…"
-              : mode === "signup"
-                ? "Create account"
-                : "Sign in"}
+            {mode === "signup" ? "Create account" : "Sign in"}
+            {busyMark(busy)}
           </Button>
         </Stack>
       </form>

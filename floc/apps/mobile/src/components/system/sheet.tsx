@@ -32,7 +32,7 @@ export function Sheet({
           onPress={onClose}
           style={{ flex: 1 }}
         >
-          <View style={[StyleSheet.absoluteFill, { backgroundColor: c.ink, opacity: 0.35 }]} />
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0, 0, 0, 0.4)" }]} />
         </Pressable>
         <View
           style={{

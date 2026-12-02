@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { SHARED_CHECK_MS, sessionResolver } from "./live-session";
+import { MAX_RECENT_CHECKS, SHARED_CHECK_MS, sessionResolver } from "./live-session";
 
 const answering = (status: number, body: unknown) => {
   const calls: RequestInit[] = [];
@@ -53,6 +53,32 @@ describe("session over the socket", () => {
     now += SHARED_CHECK_MS;
     await resolve(headers);
     expect(urls).toHaveLength(2);
+  });
+
+  it("never holds a failed check: the next call asks again", async () => {
+    let status = 500;
+    const urls: string[] = [];
+    const fetchFn = (async (url: string) => {
+      urls.push(url);
+      return new Response(JSON.stringify({ user: { id: "u-1" } }), { status });
+    }) as unknown as typeof fetch;
+    const resolve = sessionResolver("http://x", fetchFn, () => 1_000);
+    const headers = new Headers({ cookie: "s=1" });
+    expect(await resolve(headers)).toBeNull();
+    status = 200;
+    expect(await resolve(headers)).toBe("u-1");
+    expect(urls).toHaveLength(2);
+  });
+
+  it("never holds more than its cap of checks", async () => {
+    const { fetchFn, urls } = answering(200, { user: { id: "u-1" } });
+    const resolve = sessionResolver("http://x", fetchFn, () => 1_000);
+    for (let i = 0; i < MAX_RECENT_CHECKS + 10; i++) await resolve(new Headers({ cookie: `s=${i}` }));
+    expect(urls).toHaveLength(MAX_RECENT_CHECKS + 10);
+    await resolve(new Headers({ cookie: `s=${MAX_RECENT_CHECKS + 9}` }));
+    expect(urls).toHaveLength(MAX_RECENT_CHECKS + 10);
+    await resolve(new Headers({ cookie: "s=0" }));
+    expect(urls).toHaveLength(MAX_RECENT_CHECKS + 11);
   });
 
   it("never shares a check between two cookies", async () => {

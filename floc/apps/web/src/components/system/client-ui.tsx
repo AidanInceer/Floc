@@ -294,7 +294,7 @@ export function ConfirmSubmit({
       <dialog
         ref={ref}
         aria-labelledby={labelId}
-        className="m-auto w-full max-w-md bg-transparent p-0 backdrop:bg-ink/30"
+        className="m-auto w-full max-w-md bg-transparent p-0 backdrop:bg-black/40"
         onClick={(e) => {
           if (e.target === ref.current) ref.current?.close();
         }}

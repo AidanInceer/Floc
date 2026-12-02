@@ -35,3 +35,7 @@
     animation: none;
   }
 }
+:root[data-motion="still"] .fuse-row.fuse-settle,
+:root[data-motion="still"] .fuse-row.fuse-plip {
+  animation: none;
+}

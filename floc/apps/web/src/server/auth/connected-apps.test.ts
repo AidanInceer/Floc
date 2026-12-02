@@ -100,6 +100,14 @@ describe("a request to connect (#354)", () => {
     expect(await readConnectRequest(asking(CLIENT, -60))).toBeNull();
   });
 
+  it("has ended when its time is not a number", async () => {
+    const query = asking(CLIENT);
+    query.set("exp", "soon");
+    expect(await readConnectRequest(query)).toBeNull();
+    query.delete("exp");
+    expect(await readConnectRequest(query)).toBeNull();
+  });
+
   it("is refused for an unknown or disabled app", async () => {
     expect(await readConnectRequest(asking("https://unknown.example/client.json"))).toBeNull();
     await db.update(schema.oauthClient).set({ disabled: true }).where(eq(schema.oauthClient.clientId, CLIENT));

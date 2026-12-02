@@ -66,6 +66,8 @@
     .is-flown .ticket-plane { animation: none; }
     .is-stamped .ticket-stamp { animation-duration: 0s; }
   }
+  :root[data-motion="still"] :is(.ticket-body, .is-flown .ticket-plane) { animation: none; }
+  :root[data-motion="still"] .is-stamped .ticket-stamp { animation-duration: 0s; }
 }
 
 /* Why: unlayered, so the ticket's sizes beat the hero section's Tailwind utilities, which sit in a later layer. */

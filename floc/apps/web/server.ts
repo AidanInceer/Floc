@@ -4,7 +4,7 @@ import { createNotesLive } from "./src/server/notes/live/notes-live.ts";
 import { attachNotesLive } from "./src/server/notes/live/live-socket.ts";
 import { sessionResolver } from "./src/server/notes/live/live-session.ts";
 import { limitWrites } from "./src/server/http/write-gate.ts";
-import { limitReads } from "./src/server/http/page-gate.ts";
+import { limitReads, readLimiter, upgradeAllowed } from "./src/server/http/page-gate.ts";
 import { setVisitorAddress, withVisitorAddress } from "./src/server/http/visitor-address.ts";
 import { withRequestId } from "./src/server/http/request-id.ts";
 import { shutdownLive } from "./src/server/notes/live/live-shutdown.ts";
@@ -21,10 +21,11 @@ const app = next({ dev, port });
 await app.prepare();
 
 const handle = app.getRequestHandler();
-const server = createServer(withRequestId(withVisitorAddress(limitReads(limitWrites(handle)))));
+const reads = readLimiter();
+const server = createServer(withRequestId(withVisitorAddress(limitReads(limitWrites(handle), reads))));
 server.on("upgrade", (req) => setVisitorAddress(req));
 const live = createNotesLive({ resolveUser: sessionResolver(`http://127.0.0.1:${port}`) });
-attachNotesLive(server, live, app.getUpgradeHandler());
+attachNotesLive(server, live, app.getUpgradeHandler(), (req) => upgradeAllowed(req, reads));
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
