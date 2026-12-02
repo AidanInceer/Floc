@@ -18,7 +18,7 @@ export function ConsentRows({ consent }: { consent: ConsentChoice | null }) {
         <span className="min-w-0 flex-1">
           <span className="flex flex-wrap items-center gap-x-2 text-sm">
             {category.label}
-            <span className="rounded-sm border border-rule px-1.5 text-xs text-ink-2">Always active</span>
+            <span className="rounded-sm border border-rule px-1.5 text-xs text-ink-soft">Always active</span>
           </span>
           <span className="mt-0.5 block text-xs text-ink-soft [text-wrap:pretty]">{category.detail}</span>
         </span>

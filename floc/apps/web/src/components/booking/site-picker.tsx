@@ -59,7 +59,7 @@ function SiteLine({ link, use }: { link: BookingLink; use?: boolean }) {
       target="_blank"
       rel="noopener noreferrer"
       role="menuitem"
-      className="flex min-w-0 items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-ink-2 transition-colors hover:bg-pen-soft hover:text-pen-deep max-sm:py-2.5"
+      className="flex min-w-0 items-center gap-2.5 rounded-sm px-2.5 py-1.5 text-sm text-ink-soft transition-colors hover:bg-pen-soft hover:text-pen-deep max-sm:py-2.5"
     >
       <OutIcon size={11} />
       <span className="truncate">{link.site}</span>

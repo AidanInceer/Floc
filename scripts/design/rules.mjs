@@ -99,8 +99,8 @@ function scriptLine(file, line, report) {
   for (const [, colour] of line.matchAll(/hover:bg-([\w-]+)/g)) {
     if (GREY_FILL.test(colour) && !(colour === "sheet-2" && GREY_HOVER_FILE.test(file))) report("hover-grey", `hover:bg-${colour} → hover:bg-pen-soft, a border or a lift`);
   }
-  for (const [token] of line.matchAll(/(?<![\w-])(?:[\w-]+:)*(?:bg|text|border|ring|outline|fill|stroke)-pen-2(?![\w-])/g)) {
-    report("pen-2-class", `${token} → the pen-soft class (token --pen-2)`);
+  for (const [token] of line.matchAll(/(?<![\w-])(?:[\w-]+:)*(?:bg|text|border|ring|outline|fill|stroke)-(?:pen-2|ink-2|ink-3|rule-2)(?![\w-])/g)) {
+    report("pen-2-class", `${token} → a class named for the theme token: pen-soft, ink-soft, ink-faint or rule-strong (--pen-2, --ink-2, --ink-3 and --rule-2 are variables, not classes)`);
   }
   if (/≈|~\s?[£$€]/.test(line)) report("approx-money", "show the exact amount");
   if (/\bplaceholder\s*=\s*[{"']/.test(line)) report("placeholder", "fields start empty; name them with a label");

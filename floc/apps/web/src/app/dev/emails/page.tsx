@@ -27,7 +27,7 @@ export default async function EmailPreviewPage() {
             <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <SectionHeading>{sample.name}</SectionHeading>
-                <p className="mt-1 font-mono text-sm text-ink-2">{mail.subject}</p>
+                <p className="mt-1 font-mono text-sm text-ink-soft">{mail.subject}</p>
               </div>
               <SendSample sampleKey={sample.key} />
             </div>

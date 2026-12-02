@@ -1,0 +1,7 @@
+#845: fix: replace dead Tailwind class names and ban them
+
+text-ink-2, text-ink-3, shadow-lift and border-rule-2 name CSS variables, not theme tokens, so Tailwind emitted nothing for them: the secondary Button, icon frames and inbox read rows lost their colour, and text-md fell back to body size. They now use text-ink-soft, text-ink-faint, shadow-lifted and border-rule-strong, and text-md is a real 17px theme size. The design rule pen-2-class now also bans ink-2, ink-3 and rule-2 utilities, and a test compiles globals.css to prove every replacement emits CSS.
+
+Closes AidanInceer/Floc#845
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>

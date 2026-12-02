@@ -35,9 +35,9 @@ export function ProPriceCard({ plans, initial, href }: { plans: ProPlan[]; initi
             <div key={p.interval} aria-hidden={p.interval !== picked} className={cx("pro-price", p.interval === picked && "is-on")}>
               <p>
                 <span className="nums text-[34px] tracking-[-0.02em]">{p.price}</span>{" "}
-                <span className="text-[15px] text-ink-2">{p.per}</span>
+                <span className="text-[15px] text-ink-soft">{p.per}</span>
               </p>
-              <p className="mt-1 text-[13px] text-ink-3">
+              <p className="mt-1 text-[13px] text-ink-faint">
                 {p.saving ? <>Save <span className="nums">{p.saving}</span> {p.savingOn}</> : "Cancel any time"}
               </p>
             </div>

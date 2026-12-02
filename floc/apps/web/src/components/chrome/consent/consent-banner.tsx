@@ -42,7 +42,7 @@ export function ConsentBanner({ fromServer }: { fromServer: ConsentChoice | null
     <section ref={roomRef} aria-labelledby="consent-title" className="consent-banner pointer-events-none fixed inset-x-0 bottom-0 z-30 p-3 sm:p-6">
       <div className="pointer-events-auto mx-auto max-h-[85vh] max-w-[58rem] overflow-y-auto rounded-md border border-rule bg-sheet p-4 shadow-lifted sm:p-7">
         <h2 id="consent-title" className="font-display text-lg text-ink">Cookie preferences</h2>
-        <p className="mt-2 max-w-[48rem] text-sm leading-relaxed text-ink-2 sm:text-base">
+        <p className="mt-2 max-w-[48rem] text-sm leading-relaxed text-ink-soft sm:text-base">
           We use strictly necessary cookies and similar technologies to operate this website. With your consent, we
           also store your preferences on this device and record anonymous statistics on the pages visited. You may
           accept or reject all optional categories, or choose by category, and you may change your decision at any

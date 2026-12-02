@@ -15,7 +15,7 @@ export const metadata = { title: "Inbox" };
 function InboxLine({ item }: { item: InboxItem }) {
   return (
     <span className="min-w-0">
-      <span className={cx("block text-sm transition-colors group-hover:text-pen-deep", item.read ? "text-ink-2" : "text-ink")}>
+      <span className={cx("block text-sm transition-colors group-hover:text-pen-deep", item.read ? "text-ink-soft" : "text-ink")}>
         {lineUnderTrip(item.text, item.tripName)}
       </span>
       {item.words ? <ChangeWords words={item.words} /> : null}

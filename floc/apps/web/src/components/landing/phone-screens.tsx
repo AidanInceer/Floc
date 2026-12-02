@@ -26,7 +26,7 @@ function TabBar({ active }: { active: string }) {
   return (
     <div className="mb-3 grid grid-cols-4 gap-1 border-b border-rule pb-2.5">
       {TABS.map((t) => (
-        <span key={t.name} className={cx("flex flex-col items-center gap-1 rounded-sm py-1 text-[10px]", t.name === active ? "font-semibold text-ink" : "text-ink-2")}>
+        <span key={t.name} className={cx("flex flex-col items-center gap-1 rounded-sm py-1 text-[10px]", t.name === active ? "font-semibold text-ink" : "text-ink-soft")}>
           <span className={cx("grid size-[22px] place-items-center rounded-sm", t.name === active ? WASH[SECTION_COLOURS[t.key] ?? "blue"] : "")}>
             <NavGlyph name={t.key} />
           </span>

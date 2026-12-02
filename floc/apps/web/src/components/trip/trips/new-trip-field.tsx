@@ -28,7 +28,7 @@ export function NewTripField({ me, people, asked, along }: {
         }}
       >
         <label className="flex h-11 cursor-text items-center gap-3 rounded-l-sm border border-rule-strong bg-sheet px-2.5 transition-colors hover:border-ink-faint has-[input:focus-visible]:outline-2 has-[input:focus-visible]:-outline-offset-1 has-[input:focus-visible]:outline-pen sm:h-[2.375rem]">
-          <span className="typed shrink-0 text-ink-2">Name</span>
+          <span className="typed shrink-0 text-ink-soft">Name</span>
           <input
             name="name"
             autoComplete="off"
