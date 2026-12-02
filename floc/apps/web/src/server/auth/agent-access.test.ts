@@ -1,6 +1,25 @@
-import { describe, expect, it } from "vitest";
+import { eq } from "drizzle-orm";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { AGENT_CLOSED_PATHS, AGENT_TOKEN_SECONDS, agentAccessPlugins, agentKeysUrl, agentResourceUrl } from "@/server/auth/agent-access";
+import { db, schema } from "@/db";
+import {
+  AGENT_CLOSED_PATHS,
+  AGENT_TOKEN_SECONDS,
+  UNCONFIRMED_EMAIL_MESSAGE,
+  agentAccessPlugins,
+  agentKeysUrl,
+  agentResourceUrl,
+} from "@/server/auth/agent-access";
+import { migrateTestDb, resetDb, seedScenario, type Scenario } from "@/test/db";
+
+const sessionOf = vi.hoisted(() => ({ user: "" }));
+
+vi.mock("better-auth/api", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("better-auth/api")>()),
+  getSessionFromCtx: async () => ({ user: { id: sessionOf.user } }),
+}));
+
+let world: Scenario;
 
 describe("the address agents connect to (#354)", () => {
   it("is /api/mcp on the live site", () => {
@@ -63,7 +82,48 @@ describe("agent sign-in (#354)", () => {
     ]);
   });
 
-  it("adds the signing key, the provider and client discovery", () => {
-    expect(agentAccessPlugins("https://floc.live").map((plugin) => plugin.id)).toEqual(["jwt", "oauth-provider", "cimd"]);
+  it("adds the signing key, the provider, client discovery and the email check", () => {
+    expect(agentAccessPlugins("https://floc.live").map((plugin) => plugin.id)).toEqual([
+      "jwt",
+      "oauth-provider",
+      "cimd",
+      "agent-confirmed-email",
+    ]);
+  });
+});
+
+describe("granting an app access needs a confirmed email (#839)", () => {
+  beforeAll(migrateTestDb);
+  beforeEach(async () => {
+    await resetDb();
+    world = await seedScenario();
+    sessionOf.user = world.member;
+  });
+
+  const guard = () => {
+    const plugin = agentAccessPlugins("https://floc.live").find((item) => item.id === "agent-confirmed-email")!;
+    const hook = plugin.hooks!.before![0]!;
+    return {
+      watches: (path: string) => hook.matcher({ path } as never),
+      run: (body: unknown) => hook.handler({ path: "/oauth2/consent", body } as never),
+    };
+  };
+
+  it("watches the consent step only", () => {
+    expect(guard().watches("/oauth2/consent")).toBe(true);
+    expect(guard().watches("/oauth2/token")).toBe(false);
+  });
+
+  it("refuses Allow from an account with an unconfirmed email", async () => {
+    await expect(guard().run({ accept: true })).rejects.toMatchObject({ body: { message: UNCONFIRMED_EMAIL_MESSAGE } });
+  });
+
+  it("lets Allow through once the email is confirmed", async () => {
+    await db.update(schema.user).set({ emailVerified: true }).where(eq(schema.user.id, world.member));
+    await expect(guard().run({ accept: true })).resolves.toBeUndefined();
+  });
+
+  it("lets Cancel through for anyone", async () => {
+    await expect(guard().run({ accept: false })).resolves.toBeUndefined();
   });
 });

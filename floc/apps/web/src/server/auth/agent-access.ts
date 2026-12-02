@@ -4,7 +4,10 @@ import { cimd } from "@better-auth/cimd";
 import { fetchClientMetadataResource } from "@better-auth/cimd/node";
 import { mcp } from "@better-auth/mcp";
 import type { BetterAuthPlugin } from "better-auth";
+import { APIError, createAuthMiddleware, getSessionFromCtx } from "better-auth/api";
 import { jwt } from "better-auth/plugins";
+
+import { emailConfirmed } from "@/server/auth/connected-apps";
 
 export const AGENT_READ_SCOPE = "floc:read";
 export const AGENT_TOKEN_SECONDS = 15 * 60;
@@ -48,6 +51,25 @@ export function agentKeysUrl(resourceUrl: string): string {
   return `${new URL(resourceUrl).origin}/api/auth/jwks`;
 }
 
+export const UNCONFIRMED_EMAIL_MESSAGE = "Confirm your email before you connect an app.";
+
+const confirmedEmailOnly = {
+  id: "agent-confirmed-email",
+  hooks: {
+    before: [
+      {
+        matcher: (context: { path?: string }) => context.path === "/oauth2/consent",
+        handler: createAuthMiddleware(async (context) => {
+          if ((context.body as { accept?: boolean } | undefined)?.accept === false) return;
+          const session = await getSessionFromCtx(context);
+          if (!session || (await emailConfirmed(session.user.id))) return;
+          throw new APIError("FORBIDDEN", { message: UNCONFIRMED_EMAIL_MESSAGE });
+        }),
+      },
+    ],
+  },
+} satisfies BetterAuthPlugin;
+
 export function agentAccessPlugins(baseUrl: string) {
   const resource = agentResourceUrl(baseUrl);
   if (!resource) return [];
@@ -63,6 +85,7 @@ export function agentAccessPlugins(baseUrl: string) {
       refreshTokenReuseInterval: 0,
     }),
     cimd({ fetchClientMetadataResource, metadataProfile: "mcp-2026-07-28" }),
+    confirmedEmailOnly,
   ];
 }
 

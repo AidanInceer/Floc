@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 
 import { AuthShell } from "@/components/auth/auth-shell";
+import { ConfirmEmailNotice } from "@/components/auth/confirm-email-notice";
 import { ConnectChoice } from "@/components/auth/connect-choice";
 import { ButtonLink, panelTitleClass } from "@/components/system/ui";
 import { requireUser } from "@/server/access";
-import { readConnectRequest } from "@/server/auth/connected-apps";
+import { emailConfirmed, readConnectRequest } from "@/server/auth/connected-apps";
 
 export const metadata: Metadata = { title: "Connect an app", robots: { index: false, follow: false } };
 
@@ -27,7 +28,18 @@ function queryOf(params: Record<string, string | string[] | undefined>): URLSear
 
 export default async function ConnectPage({ searchParams }: Props) {
   const query = queryOf(await searchParams);
-  await requireUser(`/connect?${query}`);
+  const returnTo = `/connect?${query}`;
+  const member = await requireUser(returnTo);
+  if (!(await emailConfirmed(member.id))) {
+    return (
+      <AuthShell
+        title="Confirm your email first"
+        blurb={<>Confirm <span className="break-all font-mono text-ink">{member.email}</span>, then connect your app.</>}
+      >
+        <ConfirmEmailNotice email={member.email} returnTo={returnTo} />
+      </AuthShell>
+    );
+  }
   const app = await readConnectRequest(query);
 
   if (!app) {

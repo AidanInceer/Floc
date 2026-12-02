@@ -10,6 +10,7 @@ export const {
   signOut,
   requestPasswordReset,
   resetPassword,
+  sendVerificationEmail,
 } = authClient;
 
 export async function renewSessionCache(): Promise<void> {

@@ -20,6 +20,11 @@ function hostOf(address: string | null): string | null {
   }
 }
 
+export async function emailConfirmed(userId: string): Promise<boolean> {
+  const row = await db.select({ emailVerified: user.emailVerified }).from(user).where(eq(user.id, userId)).get();
+  return row?.emailVerified === true;
+}
+
 export async function agentViewer(claims: { sub?: unknown; azp?: unknown }): Promise<Viewer | null> {
   const { sub, azp } = claims;
   if (typeof sub !== "string" || typeof azp !== "string") return null;
