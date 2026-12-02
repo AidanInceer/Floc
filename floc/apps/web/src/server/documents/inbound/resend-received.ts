@@ -40,7 +40,7 @@ export function readReceived(received: Received): ReceivedMail {
   const bulk = (headers.get("precedence") ?? []).some((value) => /bulk|junk|list/i.test(value));
   const list = [...headers.keys()].some((name) => name.startsWith("list-"));
   return {
-    proven: checks?.dmarc === "pass" || checks?.dkim === "pass",
+    proven: checks?.dmarc === "pass",
     html,
     automated: autoSubmitted || bulk || list,
     severalFrom: from.length > 1 || from.some((line) => (line.match(ADDRESS) ?? []).length > 1),
