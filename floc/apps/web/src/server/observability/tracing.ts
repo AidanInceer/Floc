@@ -13,7 +13,9 @@ import { routePattern } from "./route-pattern";
 
 type Env = Record<string, string | undefined>;
 
-let running: { provider: TracerProvider; stop: () => void } | null = null;
+type Running = { provider: TracerProvider; stop: () => void };
+const SLOT = Symbol.for("floc.tracing");
+const slot = globalThis as unknown as Record<symbol, Running | null | undefined>;
 
 export function outboundSpanAttributes(request: { origin: string; path: string }): Record<string, string> {
   const path = routePattern(request.path);
@@ -26,7 +28,7 @@ function sampleRatio(env: Env): number {
 }
 
 export function startTracing(env: Env): boolean {
-  if (running || !env.OTEL_EXPORTER_OTLP_ENDPOINT) return false;
+  if (slot[SLOT] || !env.OTEL_EXPORTER_OTLP_ENDPOINT) return false;
   const provider = new TracerProvider({
     resource: resourceFromAttributes({ "service.name": env.OTEL_SERVICE_NAME ?? "floc-web", "service.version": pkg.version }),
     sampler: new ParentBasedSampler({ root: new TraceIdRatioBasedSampler(sampleRatio(env)) }),
@@ -39,16 +41,18 @@ export function startTracing(env: Env): boolean {
     tracerProvider: provider,
     instrumentations: [new UndiciInstrumentation({ startSpanHook: outboundSpanAttributes })],
   });
-  running = { provider, stop };
+  slot[SLOT] = { provider, stop };
   return true;
 }
 
-export function stopTracing(): void {
+export async function stopTracing(): Promise<void> {
+  const running = slot[SLOT];
   if (!running) return;
   running.stop();
-  void running.provider.shutdown();
+  const { provider } = running;
   trace.disable();
   context.disable();
   propagation.disable();
-  running = null;
+  slot[SLOT] = null;
+  await provider.shutdown().catch(() => undefined);
 }

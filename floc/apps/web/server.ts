@@ -7,6 +7,8 @@ import { limitWrites } from "./src/server/http/write-gate.ts";
 import { limitReads } from "./src/server/http/page-gate.ts";
 import { setVisitorAddress, withVisitorAddress } from "./src/server/http/visitor-address.ts";
 import { withRequestId } from "./src/server/http/request-id.ts";
+import { shutdownLive } from "./src/server/notes/live/live-shutdown.ts";
+import { stopTracing } from "./src/server/observability/tracing.ts";
 import { log } from "./src/server/observability/log.ts";
 
 const dev = process.argv.includes("--dev");
@@ -26,10 +28,12 @@ attachNotesLive(server, live, app.getUpgradeHandler());
 
 for (const signal of ["SIGINT", "SIGTERM"] as const) {
   process.on(signal, () => {
-    live.flushPendingStores();
-    live.closeConnections();
-    server.close(() => process.exit(0));
-    setTimeout(() => process.exit(0), 10_000).unref();
+    void shutdownLive({
+      live,
+      closeServer: () => new Promise<void>((resolve) => server.close(() => resolve())),
+      stopTracing,
+      exit: (code) => process.exit(code),
+    });
   });
 }
 
