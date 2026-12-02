@@ -5,7 +5,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { uploadDocument } from "@/app/trip/[id]/files/actions";
 import { ActionForm, Sheet, SubmitButton, useSheetClose } from "@/components/system/client-ui";
 import { UploadIcon } from "@/components/system/icons";
-import { ErrorText, Segmented, Select, SheetFooter, cx, segmentClass } from "@/components/system/ui";
+import { ChoiceSegments } from "@/components/system/choice-segments";
+import { ErrorText, Select, SheetFooter, cx } from "@/components/system/ui";
 import {
   DOCUMENT_ACCEPT,
   DOC_CATEGORIES,
@@ -172,35 +173,14 @@ function FilePicker() {
   );
 }
 
-function ScopeChoice({ initial }: { initial: "shared" | "private" }) {
-  const [scope, setScope] = useState(initial);
+const SCOPES = ["shared", "private"] as const;
+const SCOPE_LABELS = { shared: "Everyone", private: "Just you" };
 
+function ScopeChoice({ initial }: { initial: "shared" | "private" }) {
   return (
     <fieldset className="min-w-0">
-      <legend className={cx(LABEL, "mb-1.5")}>Who can see it</legend>
-      <Segmented>
-        {(
-          [
-            ["shared", "Everyone"],
-            ["private", "Just you"],
-          ] as const
-        ).map(([value, label]) => (
-          <label
-            key={value}
-            className={cx(segmentClass(scope === value), "flex-1 cursor-pointer py-1.5 text-center")}
-          >
-            <input
-              type="radio"
-              name="scope"
-              value={value}
-              checked={scope === value}
-              onChange={() => setScope(value)}
-              className="sr-only"
-            />
-            {label}
-          </label>
-        ))}
-      </Segmented>
+      <legend id="scope-legend" className={cx(LABEL, "mb-1.5")}>Who can see it</legend>
+      <ChoiceSegments name="scope" labelledBy="scope-legend" options={SCOPES} labels={SCOPE_LABELS} value={initial} />
     </fieldset>
   );
 }

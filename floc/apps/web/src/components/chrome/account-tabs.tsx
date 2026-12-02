@@ -26,7 +26,6 @@ function iconFor(key: AccountTabKey, open: boolean): ReactNode {
 const SELECTED = { "--section-wash": "var(--pen-2)", "--section-ink": "var(--pen-deep)" } as CSSProperties;
 const WASH: Partial<Record<AccountTabKey, CSSProperties>> = {
   saved: { "--section-wash": "var(--pastel-red)", "--section-ink": "var(--pastel-red-ink)" } as CSSProperties,
-  wish: { "--section-wash": "var(--pen-2)", "--section-ink": "var(--pen)" } as CSSProperties,
 };
 
 const pipClass = `${COUNT_PIP} -right-1.5 border-paper`;
@@ -53,9 +52,9 @@ export async function AccountTabs({ current, userId }: { current: AccountTabKey;
                     style={WASH[tab.key] ?? SELECTED}
                     aria-current={isOpen ? "page" : undefined}
                     aria-label={count ? `${tab.label}, ${count} waiting` : tab.label}
-                    className="trip-tab flex shrink-0 items-center justify-center gap-1.5 max-sm:flex-1 whitespace-nowrap py-1.5 text-sm font-medium text-ink-faint transition-colors hover:text-ink-soft aria-[current=page]:text-ink"
+                    className="trip-tab flex shrink-0 items-center justify-center gap-1.5 max-sm:flex-1 whitespace-nowrap py-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink aria-[current=page]:text-ink"
                   >
-                    <span className="trip-tab-icon relative inline-flex size-8 items-center justify-center rounded-sm transition-colors sm:size-6">
+                    <span className="trip-tab-icon relative inline-flex size-[26px] items-center justify-center rounded-sm transition-colors">
                       {iconFor(tab.key, isOpen)}
                       {count ? <span aria-hidden className={pipClass}>{count > 99 ? "99+" : count}</span> : null}
                     </span>

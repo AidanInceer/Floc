@@ -63,7 +63,7 @@ export function TripTabs({ tripId, clusters, children }: { tripId: number; clust
                 onTouchStart={warm(tab)}
                 onClick={tile.press(hrefOf(tab))}
                 data-pressed={tile.pressed === hrefOf(tab) ? "" : undefined}
-                className="trip-tab flex h-full min-w-8 shrink-0 items-center justify-center gap-1.5 text-sm font-medium text-ink-faint transition-colors hover:text-ink-soft aria-[current=page]:text-ink has-[[data-tab-pending]]:text-ink sm:min-w-0"
+                className="trip-tab flex h-full min-w-8 shrink-0 items-center justify-center gap-1.5 text-sm font-medium text-ink-soft transition-colors hover:text-ink aria-[current=page]:text-ink has-[[data-tab-pending]]:text-ink sm:min-w-0"
               >
                 <span className="trip-tab-icon inline-flex size-[26px] items-center justify-center rounded-sm">
                   <NavGlyph name={tab.key} />

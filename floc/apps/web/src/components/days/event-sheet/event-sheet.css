@@ -32,3 +32,6 @@
     transition: none;
   }
 }
+:root[data-motion="still"] .event-types {
+  transition: none;
+}

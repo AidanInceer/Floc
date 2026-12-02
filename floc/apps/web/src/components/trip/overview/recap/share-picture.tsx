@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import { Button, Segmented, buttonClass, segmentClass } from "@/components/system/ui";
+import { SegmentTrack } from "@/components/system/segment-track";
+import { Button, buttonClass, cx, trackSegmentClass } from "@/components/system/ui";
 import { ShareIcon } from "@/components/system/icons";
 
 type Status = "idle" | "copied" | "failed";
@@ -41,13 +42,13 @@ export function SharePicture({ tripId, tripName }: { tripId: number; tripName: s
 
   return (
     <div className="flex flex-col items-center gap-4">
-      <Segmented>
+      <SegmentTrack role="group" aria-label="Picture look" className="flex items-center gap-1">
         {(["light", "dark"] as const).map((l) => (
-          <button key={l} type="button" aria-pressed={look === l} onClick={() => { setFile(null); setStatus("idle"); setLook(l); }} className={segmentClass(look === l)}>
+          <button key={l} type="button" aria-pressed={look === l} onClick={() => { setFile(null); setStatus("idle"); setLook(l); }} className={cx(trackSegmentClass(look === l), "px-3 py-1.5 text-sm")}>
             {l === "light" ? "Light" : "Dark"}
           </button>
         ))}
-      </Segmented>
+      </SegmentTrack>
       {/* eslint-disable-next-line @next/next/no-img-element -- Why: a member-only picture made per request; next/image would cache it on a shared path. */}
       <img src={src} alt={`${tripName}: the route, its places and nights`} width={1080} height={1350} className="h-auto w-full max-w-[18rem] rounded-md shadow-raised ring-1 ring-rule" />
       <div className="flex flex-wrap justify-center gap-2">

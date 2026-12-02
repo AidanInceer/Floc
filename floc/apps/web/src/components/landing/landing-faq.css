@@ -44,4 +44,5 @@
   @media (prefers-reduced-motion: reduce) {
     .landing-faq-plus, .landing-faq-row::details-content { transition: none; }
   }
+  :root[data-motion="still"] :is(.landing-faq-plus, .landing-faq-row::details-content) { transition: none; }
 }
