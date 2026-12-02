@@ -35,14 +35,12 @@ export function ActionForm({
   className,
   footer,
   errorClassName = "mt-2",
-  keepAnswers = false,
 }: {
   action: (formData: FormData) => Promise<{ error?: string } | void>;
   children: ReactNode;
   className?: string;
   footer?: ReactNode;
   errorClassName?: string;
-  keepAnswers?: boolean;
 }) {
   const [edited, setEdited] = useState(false);
   const closeSheet = useContext(SheetSavedContext);
@@ -58,12 +56,11 @@ export function ActionForm({
 
   return (
     <form
-      action={keepAnswers ? undefined : formAction}
-      onSubmit={keepAnswers ? (event) => {
+      onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         startTransition(() => formAction(formData));
-      } : undefined}
+      }}
       className={className}
       data-reports-save=""
       onChange={() => setEdited(true)}
@@ -79,6 +76,10 @@ export function ActionForm({
       </FormPendingContext.Provider>
     </form>
   );
+}
+
+export function FormPending({ pending, children }: { pending: boolean; children: ReactNode }) {
+  return <FormPendingContext.Provider value={pending}>{children}</FormPendingContext.Provider>;
 }
 
 export function useFormPending(): boolean {

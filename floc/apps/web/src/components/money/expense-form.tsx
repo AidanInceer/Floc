@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, useEffect, useMemo, useRef, useState } from "react";
+import { startTransition, useActionState, useEffect, useMemo, useRef, useState } from "react";
 
 import type { ActionState } from "@/app/trip/[id]/money/actions";
 import {
@@ -33,7 +33,7 @@ import {
   Textarea,
   cx,
 } from "@/components/system/ui";
-import { SubmitButton, useSheetClose } from "@/components/system/client-ui";
+import { FormPending, SubmitButton, useSheetClose } from "@/components/system/client-ui";
 import { PillToggle } from "@/components/system/segment-track";
 
 export type FormMember = { userId: string; name: string };
@@ -73,7 +73,7 @@ export function ExpenseForm({
   action: (prev: ActionState, formData: FormData) => Promise<ActionState>;
   onDone?: () => void;
 }) {
-  const [state, formAction] = useActionState<ActionState, FormData>(action, {});
+  const [state, formAction, pending] = useActionState<ActionState, FormData>(action, {});
   const submitted = useRef(false);
   const sheetClose = useSheetClose();
   const done = onDone ?? sheetClose ?? undefined;
@@ -151,11 +151,14 @@ export function ExpenseForm({
 
   return (
     <form
-      action={(formData) => {
+      onSubmit={(event) => {
+        event.preventDefault();
         submitted.current = true;
-        return formAction(formData);
+        const formData = new FormData(event.currentTarget);
+        startTransition(() => formAction(formData));
       }}
     >
+      <FormPending pending={pending}>
       <input type="hidden" name="tripId" value={tripId} />
       {expense ? <input type="hidden" name="expenseId" value={expense.id} /> : null}
 
@@ -474,6 +477,7 @@ export function ExpenseForm({
           </SubmitButton>
         </div>
       </Stack>
+      </FormPending>
     </form>
   );
 }

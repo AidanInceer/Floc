@@ -1,7 +1,8 @@
 "use client";
 
-import { useActionState, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { startTransition, useActionState, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 
+import { FormPending } from "@/components/system/client-ui";
 import { CrossIcon } from "@/components/system/icons";
 import { ErrorText, iconButtonClass } from "@/components/system/ui";
 import { settleSave, type SaveResult } from "@/lib/forms/save-result";
@@ -39,7 +40,7 @@ export function StepModal({
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const { inner, height } = useContentHeight();
-  const [state, submit] = useActionState(async (_previous: { error?: string }, formData: FormData) => settleSave(() => action?.(formData) ?? Promise.resolve()), {});
+  const [state, submit, pending] = useActionState(async (_previous: { error?: string }, formData: FormData) => settleSave(() => action?.(formData) ?? Promise.resolve()), {});
 
   useEffect(() => {
     const el = dialog.current;
@@ -77,10 +78,18 @@ export function StepModal({
             </button>
           </span>
           {action ? (
-            <form action={submit}>
-              <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain px-6 pb-5 pt-8 max-sm:px-4">{children}</div>
-              {state.error ? <div className="px-6 pb-3 max-sm:px-4"><ErrorText>{state.error}</ErrorText></div> : null}
-              <footer className="flex items-center gap-2 border-t border-rule px-4 py-3">{footer}</footer>
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                const formData = new FormData(event.currentTarget);
+                startTransition(() => submit(formData));
+              }}
+            >
+              <FormPending pending={pending}>
+                <div className="max-h-[calc(100dvh-8rem)] overflow-y-auto overscroll-contain px-6 pb-5 pt-8 max-sm:px-4">{children}</div>
+                {state.error ? <div className="px-6 pb-3 max-sm:px-4"><ErrorText>{state.error}</ErrorText></div> : null}
+                <footer className="flex items-center gap-2 border-t border-rule px-4 py-3">{footer}</footer>
+              </FormPending>
             </form>
           ) : (
             <>
