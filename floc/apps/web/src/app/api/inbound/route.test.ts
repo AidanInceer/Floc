@@ -82,3 +82,11 @@ describe("the inbound mail webhook (#328)", () => {
     expect(response.status).toBe(503);
   });
 });
+
+describe("an oversized inbound body (#843)", () => {
+  it("answers 413 before checking the signature", async () => {
+    const response = await POST(new Request("http://localhost/api/inbound", { method: "POST", body: "x".repeat(300_000) }));
+    expect(response.status).toBe(413);
+    expect(receiveBookingMail).not.toHaveBeenCalled();
+  });
+});

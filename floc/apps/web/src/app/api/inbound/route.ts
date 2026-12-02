@@ -5,6 +5,7 @@ import { resendAttachments } from "@/server/documents/inbound/resend-attachments
 import { resendReceived } from "@/server/documents/inbound/resend-received";
 import { webhookSigned } from "@/server/documents/inbound/webhook-signature";
 import { sendEmails } from "@/server/auth/email";
+import { readCappedText, tooLarge, WEBHOOK_BODY_BYTES } from "@/server/http/request-body";
 
 export const runtime = "nodejs";
 
@@ -20,7 +21,8 @@ export async function POST(request: Request): Promise<Response> {
     return new Response("Not configured", { status: 503 });
   }
 
-  const body = await request.text();
+  const body = await readCappedText(request, WEBHOOK_BODY_BYTES);
+  if (body === null) return tooLarge();
   if (!webhookSigned(body, request.headers, secret)) {
     return new Response("Bad signature", { status: 400 });
   }
