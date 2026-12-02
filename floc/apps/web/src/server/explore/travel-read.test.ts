@@ -126,6 +126,15 @@ describe("what Floc reads of your past travel", () => {
     expect((await loadPastTravel(world.admin)).saved).toEqual(await savedTripIds(world.admin));
   });
 
+  it("leaves spend out when asked not to compute it", async () => {
+    await dated(world.ours.id, "2020-05-01", "2020-05-08");
+    await spend(world.ours.id, "GBP", { [world.admin]: 30000 });
+    const { past } = await loadPastTravel(world.admin, { spend: false });
+    expect(past).toHaveLength(1);
+    expect(past[0]!.nights).toBe(7);
+    expect(past[0]!.spend).toEqual([]);
+  });
+
   it("makes one database read", async () => {
     await dated(world.ours.id, "2020-05-01", "2020-05-08");
     const execute = vi.spyOn(db.$client, "execute");

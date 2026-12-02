@@ -1,5 +1,5 @@
 import { and, eq } from "drizzle-orm";
-import { beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { addDays } from "@floc/core/dates/dates";
 import { START_TRIP_HREF } from "@floc/core/notifications/notification-href";
@@ -179,5 +179,37 @@ describe("the next trip prompt (#626)", () => {
       .where(eq(schema.activity.kind, "next_trip_2m"))
       .all();
     expect(row.tripId).toBeNull();
+  });
+});
+
+describe("reads per cron run stay constant as people are added", () => {
+  async function readsWith(extraMembers: number, setup: () => Promise<unknown>) {
+    await resetDb();
+    world = await seedScenario();
+    const ids = Array.from({ length: extraMembers }, (_, i) => `u-extra-${i}`);
+    if (ids.length > 0) {
+      await db.insert(schema.user).values(ids.map((id) => ({ id, name: id, email: `${id}@example.test` })));
+      await db.insert(schema.tripMembership).values(ids.map((userId) => ({ tripId: world.ours.id, userId, role: "member" as const })));
+    }
+    await setup();
+    const execute = vi.spyOn(db.$client, "execute");
+    await sendDueReminders(now);
+    const reads = execute.mock.calls.length;
+    execute.mockRestore();
+    return reads;
+  }
+
+  it("reads the same for 2 people asked about their next trip as for 8", async () => {
+    const ended = () => dateOurs(addDays(today, -65), addDays(today, -60));
+    expect(await readsWith(6, ended)).toBe(await readsWith(0, ended));
+  });
+
+  it("reads the same for 1 trip starting as for 2", async () => {
+    const one = () => dateOurs(addDays(today, 7), addDays(today, 10));
+    const two = async () => {
+      await one();
+      await db.update(schema.trip).set({ startDate: addDays(today, 7), endDate: addDays(today, 10) }).where(eq(schema.trip.id, world.theirs.id));
+    };
+    expect(await readsWith(0, two)).toBe(await readsWith(0, one));
   });
 });

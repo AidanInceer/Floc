@@ -17,6 +17,7 @@ import {
 import { planPushes, type Limits, type PendingPush, type PlannedPush } from "@floc/core/notifications/push-plan";
 import { INBOX_KEEP_DAYS, LIMIT_FREE_KINDS, isReminder, skipsLimits, type ActivityKind } from "@floc/core/notifications/rules";
 import { touch } from "@/server/audit";
+import { bounded, LIMITS } from "@/server/limits";
 import { answeredHref, notificationRows, stillVisible } from "@/server/notifications/visible";
 
 const CLAIM_LEASE_MS = 5 * 60_000;
@@ -117,7 +118,8 @@ async function due(channel: Channel, now: Date): Promise<PendingPush[]> {
   }]);
 }
 
-async function sentToday(channel: Channel, now: Date) {
+async function sentToday(channel: Channel, now: Date, userIds: string[]) {
+  if (userIds.length === 0) return [];
   const rows = await db
     .selectDistinct({ userId: notification.userId, tripId: activity.tripId, sentAt: notificationDelivery.sentAt })
     .from(notificationDelivery)
@@ -126,17 +128,22 @@ async function sentToday(channel: Channel, now: Date) {
     .where(
       and(
         eq(notificationDelivery.channel, channel.name),
+        inArray(notification.userId, userIds),
         isNotNull(notificationDelivery.sentAt),
         gte(notificationDelivery.sentAt, new Date(now.getTime() - DAY_MS)),
         notInArray(activity.kind, LIMIT_FREE_KINDS),
       ),
     )
+    .limit(LIMITS.deliveriesPerDay)
     .all();
+  bounded(rows, "deliveriesPerDay", channel.name);
   return rows.map((r) => ({ userId: r.userId, tripId: r.tripId, sentAt: r.sentAt! }));
 }
 
 export async function planDue(channel: Channel, now: Date): Promise<PlannedPush[]> {
-  return planPushes(await due(channel, now), await sentToday(channel, now), now, channel.limits);
+  const pending = await due(channel, now);
+  const sent = await sentToday(channel, now, [...new Set(pending.map((p) => p.userId))]);
+  return planPushes(pending, sent, now, channel.limits);
 }
 
 const these = (channel: Channel, ids: number[]) =>

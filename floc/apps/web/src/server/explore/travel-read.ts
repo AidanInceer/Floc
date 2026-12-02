@@ -35,7 +35,17 @@ const tripOf = (row: Row): PastTrip => ({
   spend: spendOf(row.d),
 });
 
-export async function loadPastTravel(userId: string): Promise<PastTravel> {
+const spendColumn = (userId: string, withSpend: boolean) =>
+  withSpend
+    ? sql`(select group_concat(x.currency || ':' || x.total) from (
+            select ex.currency as currency, sum(s.owed_amount_minor) as total
+              from expense ex join expense_split s on s.expense_id = ex.id
+              where ex.trip_id = t.id and ex.deleted_at is null and s.deleted_at is null and s.user_id = ${userId}
+              group by ex.currency
+          ) x) as spend`
+    : sql`null as spend`;
+
+export async function loadPastTravel(userId: string, { spend = true }: { spend?: boolean } = {}): Promise<PastTravel> {
   const rows = await db.all<Row>(sql`
     select 'want' as kind, null as nights, group_concat(country_code) as a, null as b, null as c, null as d
       from user_country_mark
@@ -59,12 +69,7 @@ export async function loadPastTravel(userId: string): Promise<PastTravel> {
           (select group_concat(e.transport_type) from day d join day_event e on e.day_id = d.id
             where d.trip_id = t.id and d.deleted_at is null and e.deleted_at is null
               and e.type = 'transport' and e.transport_type is not null) as moves,
-          (select group_concat(x.currency || ':' || x.total) from (
-            select ex.currency as currency, sum(s.owed_amount_minor) as total
-              from expense ex join expense_split s on s.expense_id = ex.id
-              where ex.trip_id = t.id and ex.deleted_at is null and s.deleted_at is null and s.user_id = ${userId}
-              group by ex.currency
-          ) x) as spend
+          ${spendColumn(userId, spend)}
         from trip t join trip_membership m on m.trip_id = t.id
         where m.user_id = ${userId} and m.deleted_at is null and t.deleted_at is null
           and t.start_date is not null and t.end_date is not null and t.end_date < ${today()}

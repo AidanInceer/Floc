@@ -1,7 +1,7 @@
 import "server-only";
 
 import { Refusal } from "@floc/core/errors/refusal";
-import { groupFits, groupIdeas, withoutSpend, type GroupIdea } from "@floc/core/trip/explore/fit/group-fit";
+import { groupFits, groupIdeas, type GroupIdea } from "@floc/core/trip/explore/fit/group-fit";
 import { groupIdeasListName } from "@floc/core/trip/explore/fit/group-words";
 import { listingFits, type Fits } from "@floc/core/trip/explore/fit/listing-fit";
 import { PRESET_TRIPS } from "@floc/core/trip/explore/preset-trips";
@@ -48,14 +48,14 @@ async function found(ownerId: string, groupId: number) {
   const memberIds = group.members.map((member) => member.id);
   const styles = await stylesOf([ownerId, ...memberIds]);
   const asked = [ownerId, ...memberIds.filter((id) => styles.get(id)?.shared !== false)];
-  const [currencies, pasts] = await Promise.all([homeCurrenciesFor([ownerId]), Promise.all(asked.map(loadPastTravel))]);
+  const [currencies, pasts] = await Promise.all([homeCurrenciesFor([ownerId]), Promise.all(asked.map((id) => loadPastTravel(id, { spend: false })))]);
   const rates = await listingRates(currencies.get(ownerId) ?? "GBP");
 
   const fits = new Map<string, Fits>();
   asked.forEach((id, place) => {
     const style = styles.get(id);
     const profile = { vibes: readVibeTags(style?.vibeTags), stay: style?.stay ?? null, pace: style?.pace ?? null, ...pasts[place] };
-    const figures = listingFits(withoutSpend(profile), PRESET_TRIPS, rates);
+    const figures = listingFits(profile, PRESET_TRIPS, rates);
     if (figures) fits.set(id, figures);
   });
 

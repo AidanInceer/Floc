@@ -182,6 +182,12 @@ export async function writeSettlement(args: Transfer & { tripId: number; created
 
 export async function writeSettlements(tripId: number, createdBy: string, transfers: Transfer[]): Promise<void> {
   await db.transaction(async (tx) => {
+    const held = await tx
+      .select({ n: count() })
+      .from(settlement)
+      .where(and(eq(settlement.tripId, tripId), isNull(settlement.deletedAt)))
+      .get();
+    assertRoom("settlements", held?.n ?? 0, transfers.length);
     for (const transfer of transfers) {
       const row = await tx
         .insert(settlement)
