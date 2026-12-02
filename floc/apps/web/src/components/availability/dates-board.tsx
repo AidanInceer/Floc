@@ -4,7 +4,7 @@ import { useRef, useState, useTransition, type ReactNode } from "react";
 
 import { BestDatesCard, type BestDate } from "@/components/availability/best-dates-card";
 import { DatesTabs, type DatesTab } from "@/components/availability/dates-tabs";
-import { CommitBar, Coverage, DatesKey, MarkSwitch, MonthPager, PagerHint, SaveBar, hintFor, tabStubs } from "@/components/availability/dates-board-parts";
+import { CommitBar, Coverage, DatesKey, MarkSwitch, MinePanel, MonthPager, PagerHint, SaveBar, hintFor, tabStubs } from "@/components/availability/dates-board-parts";
 import { dayLook } from "@/components/availability/day-look";
 import { ForecastPanel } from "@/components/availability/forecast-panel";
 import { LengthTiles } from "@/components/availability/length-tiles";
@@ -147,7 +147,7 @@ export function DatesBoard(props: DatesBoardProps) {
     </>
   );
   const panel: Record<DatesTab, ReactNode> = {
-    mine: choice ? <div className="hidden lg:block">{choice}</div> : mine,
+    mine: <MinePanel choice={choice}>{mine}</MinePanel>,
     group: slots.who,
     trip: <>{slots.trip}{bestCard}</>,
     forecast: weather ? (
