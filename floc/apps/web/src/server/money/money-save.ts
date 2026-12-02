@@ -10,7 +10,7 @@ import type { ExpenseCategory } from "@floc/core/money/expense-category";
 
 import type { TripAccess } from "@/server/access";
 import { refresh } from "@/server/freshness";
-import { expenseRefusal } from "@/server/money/expense-check";
+import { EXPENSE_GONE, expenseRefusal } from "@/server/money/expense-check";
 import {
   readExpenseRoom,
   softDeleteExpense,
@@ -52,7 +52,8 @@ export async function saveExpense(access: Access, input: ExpenseSave): Promise<R
   ]);
   if (problem) return new Refusal(problem);
 
-  await writeExpense({ tripId: access.trip.id, expenseId, createdBy: access.viewer.id, fields, splits }, room);
+  const written = await writeExpense({ tripId: access.trip.id, expenseId, createdBy: access.viewer.id, fields, splits }, room);
+  if (!written) return new Refusal(EXPENSE_GONE);
   refresh({ kind: "money", tripId: access.trip.id });
   return null;
 }

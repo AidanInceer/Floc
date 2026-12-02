@@ -10,7 +10,6 @@ import { ExploreFront } from "@/components/explore/explore-front";
 import { ListingRatesProvider } from "@/components/explore/listing-rates";
 import { SavedTripsProvider } from "@/components/explore/save/saved-trips";
 import { getSession } from "@/server/access";
-import { savedTripIds } from "@/server/explore/explore-saves";
 import { loadTaste } from "@/server/explore/explore-finder";
 import { listingRates, viewerCurrency } from "@/server/money/viewer-currency";
 import { publicMetadata } from "@/lib/seo/public-pages";
@@ -29,11 +28,11 @@ export default async function ExplorePage({ searchParams }: Props) {
   const session = await getSession();
   const userId = session?.user?.id ?? null;
   const asked = await headers();
-  const [taste, rates, saved] = await Promise.all([
+  const [taste, rates] = await Promise.all([
     userId ? loadTaste(userId) : null,
     viewerCurrency(userId, asked).then(listingRates),
-    userId ? savedTripIds(userId) : [],
   ]);
+  const saved = taste?.travel.saved ?? [];
   const initialFinder = country ? { ...EMPTY_FINDER, q: country } : (taste?.finder ?? EMPTY_FINDER);
   const season = comingSeason(new Date().getUTCMonth() + 1);
   const fit = taste ? listingFits(taste.travel, PRESET_TRIPS, rates) : null;

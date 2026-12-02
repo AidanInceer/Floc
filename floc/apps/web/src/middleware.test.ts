@@ -17,7 +17,7 @@ describe("the sign-in gate", () => {
   });
 
   it("guards every signed-in area and nothing with a similar name", () => {
-    for (const path of ["/trips", "/trip/7", "/friends", "/profile", "/settings"]) {
+    for (const path of ["/trips", "/trip/7", "/friends", "/profile", "/settings", "/lists/packing", "/inbox", "/bookings", "/connect"]) {
       expect(ask(path).headers.get("location")).toContain("/login?redirect=");
     }
     for (const path of ["/", "/explore", "/tripsy", "/invite/abc"]) {

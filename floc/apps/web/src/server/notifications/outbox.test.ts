@@ -68,3 +68,25 @@ describe("what the cron reads", () => {
     expect(steps.filter(readsAllHistory)).toEqual([]);
   });
 });
+
+describe("the waiting window", () => {
+  it("is measured from the clock the caller gives, not the wall clock", async () => {
+    await registerPushToken(world.member, "ExponentPushToken[a]");
+    await nudge();
+    const { sent, send } = sender();
+
+    await sendDuePushes(send, new Date(Date.now() + 400 * 24 * 60 * 60_000));
+
+    expect(sent).toEqual([]);
+  });
+
+  it("still sends what is inside the window of the given clock", async () => {
+    await registerPushToken(world.member, "ExponentPushToken[a]");
+    await nudge();
+    const { sent, send } = sender();
+
+    await sendDuePushes(send, minutes(3));
+
+    expect(sent).toHaveLength(1);
+  });
+});

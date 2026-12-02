@@ -87,7 +87,7 @@ import {
   setTier,
   stepQuantity,
 } from "@/server/packing/packing-save";
-import { insertPackingKit, insertPackingKitItem } from "@/server/packing/packing-kits";
+import { insertPackingKitWithItems } from "@/server/packing/packing-kits";
 import { canUseFeature } from "@/server/billing/entitlements";
 import { readVibeTags } from "@floc/core/trip/vibe-tags";
 import { travelMapFor } from "@/server/itinerary/travel-map";
@@ -252,11 +252,8 @@ export const webPort: FlocPort = {
   async savePackingKit(viewerId, tripId, name): Promise<boolean> {
     await scoped(viewerId, tripId);
     const lines = await listPersonalPackingLines(tripId, viewerId);
-    const kitId = await insertPackingKit(viewerId, name);
-    if (kitId === null) return false;
-    for (const line of lines) {
-      await insertPackingKitItem(kitId, viewerId, line.label, line.category, line.quantity);
-    }
+    const saved = await insertPackingKitWithItems(viewerId, name, lines);
+    if (!saved) return false;
     refresh({ kind: "packing", tripId });
     return true;
   },
@@ -294,7 +291,7 @@ export const webPort: FlocPort = {
   async renameMe(viewerId, displayName) {
     await ensureProfile(viewerId);
     await updateProfileFields(viewerId, { displayName });
-    refresh({ kind: "tripList" });
+    refresh({ kind: "tripList" }, { kind: "profile" });
   },
 
   listTrips: (viewerId, options) => listTripCards(viewerId, options),
@@ -368,7 +365,7 @@ export const webPort: FlocPort = {
   async setAvailability(viewerId, tripId, dates, available) {
     await scoped(viewerId, tripId);
     await setAvailability(tripId, viewerId, dates, available);
-    refresh({ kind: "tripDates", tripId });
+    refresh({ kind: "tripDates", tripId }, { kind: "tripOverview", tripId });
   },
 
   async setPreferredDays(viewerId, tripId, dates, preferred) {

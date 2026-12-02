@@ -45,7 +45,7 @@ export async function loadPastTravel(userId: string): Promise<PastTravel> {
       from (
         select preset_id from explore_save
         where user_id = ${userId} and deleted_at is null
-        order by last_modified_at desc limit ${PRESET_TRIPS.length}
+        order by last_modified_at desc, rowid desc limit ${PRESET_TRIPS.length}
       )
     union all
     select 'trip', nights, countries, stops, moves, spend

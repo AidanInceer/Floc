@@ -438,9 +438,6 @@ importers:
 
   floc/packages/floc-core:
     dependencies:
-      drizzle-orm:
-        specifier: ^0.45.2
-        version: 0.45.2(@libsql/client@0.14.0)(@opentelemetry/api@1.10.0)(@types/sql.js@1.4.11)(gel@2.2.0)(kysely@0.29.4)(sql.js@1.14.1)
       yjs:
         specifier: 13.6.32
         version: 13.6.32

@@ -82,6 +82,31 @@ describe("getHomeRates", () => {
     expect((await getHomeRates("GBP"))?.date).toBe("2026-08-31");
   });
 
+  it("asks the provider again within minutes when the first ask failed", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-08-31T09:00:00Z"));
+    stubDeadProvider();
+    expect(await getHomeRates("GBP")).toBeNull();
+
+    vi.setSystemTime(new Date("2026-08-31T09:02:00Z"));
+    stubFetch(QUOTE);
+    expect((await getHomeRates("GBP"))?.stale).toBe(false);
+  });
+
+  it("does not hold a stale quote for an hour once the provider is back", async () => {
+    stubFetch(QUOTE);
+    await getHomeRates("GBP");
+    clearRatesMemo();
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-08-31T09:00:00Z"));
+    stubDeadProvider();
+    expect((await getHomeRates("GBP"))?.stale).toBe(true);
+
+    vi.setSystemTime(new Date("2026-08-31T09:02:00Z"));
+    stubFetch({ date: "2026-08-31", rates: { GBP: 0.9, USD: 1.1 } });
+    expect((await getHomeRates("GBP"))?.date).toBe("2026-08-31");
+  });
+
   it("caches every quote it fetches", async () => {
     stubFetch(QUOTE);
     await getHomeRates("GBP");

@@ -18,8 +18,9 @@ type Quote = { date: string; perEur: Record<string, number>; stale: boolean };
 
 const BASE: Currency = "EUR";
 const RECHECK_MS = 60 * 60 * 1000;
+const RETRY_MS = 60 * 1000;
 
-let memo: { at: number; quote: Promise<Quote | null> } | null = null;
+let memo: { at: number; keepMs: number; quote: Promise<Quote | null> } | null = null;
 
 export async function getHomeRates(home: Currency): Promise<HomeRates | null> {
   const quote = await quoteOfRecord();
@@ -33,7 +34,13 @@ export function clearRatesMemo(): void {
 }
 
 function quoteOfRecord(): Promise<Quote | null> {
-  if (!memo || Date.now() - memo.at >= RECHECK_MS) memo = { at: Date.now(), quote: freshQuote() };
+  if (!memo || Date.now() - memo.at >= memo.keepMs) {
+    const held = { at: Date.now(), keepMs: RETRY_MS, quote: freshQuote() };
+    memo = held;
+    void held.quote.then((quote) => {
+      if (quote && !quote.stale) held.keepMs = RECHECK_MS;
+    });
+  }
   return memo.quote;
 }
 
