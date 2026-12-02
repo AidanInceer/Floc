@@ -46,7 +46,6 @@ function EditForm({ tripId, note, onDone }: { tripId: number; note: NoteRow; onD
         return result;
       }}
       className="mt-1"
-      keepAnswers
     >
       <textarea
         name="body"

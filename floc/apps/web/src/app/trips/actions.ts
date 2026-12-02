@@ -2,6 +2,8 @@
 
 import { redirect } from "next/navigation";
 
+import { orRefusal, Refusal } from "@floc/core/errors/refusal";
+
 import { readOptionalIsoDate } from "@floc/core/dates/dates";
 import { localPath } from "@floc/core/text/local-path";
 import { renameTrip as validateAndRenameTrip } from "@/app/trip/[id]/overview/actions";
@@ -22,16 +24,19 @@ export async function pastTripMaps(): Promise<PastTripMap[]> {
   return loadPastTripMaps(viewer.id);
 }
 
-export async function createTrip(formData: FormData): Promise<void> {
+export async function createTrip(formData: FormData): Promise<{ error?: string }> {
   const viewer = await requireUser("/trips");
+  return orRefusal(() => createTripFor(viewer.id, formData));
+}
 
+async function createTripFor(viewerId: string, formData: FormData): Promise<void> {
   const startDate = readOptionalIsoDate(formData.get("startDate"));
   const endDate = readOptionalIsoDate(formData.get("endDate"));
   if (startDate === undefined || endDate === undefined) {
-    throw new Error("Those dates aren't days");
+    throw new Refusal("Those dates aren't days.");
   }
 
-  const tripId = await startTrip(viewer.id, {
+  const tripId = await startTrip(viewerId, {
     name: formData.get("name"), startDate, endDate, friendIds: readFriendIds(formData),
     groupIds: [...new Set(formData.getAll("groupIds").map(Number))].filter((id) => Number.isSafeInteger(id) && id > 0).slice(0, GROUP_CAP),
     places: formData.getAll("places").map(String),

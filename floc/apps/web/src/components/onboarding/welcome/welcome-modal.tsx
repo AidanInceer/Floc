@@ -6,7 +6,8 @@ import type { Currency } from "@floc/core/money/currency";
 import type { WelcomeAnswers } from "@floc/core/people/welcome/welcome";
 
 import { finishWelcomeForm } from "@/app/welcome/actions";
-import { Button } from "@/components/system/ui";
+import { Button, ErrorText } from "@/components/system/ui";
+import { settleSave } from "@/lib/forms/save-result";
 import { FlocMark } from "@/components/system/wordmark";
 import { StepFoot } from "../step-dots";
 import { StepModal } from "../step-modal";
@@ -35,12 +36,16 @@ export function WelcomeModal({ me, currency, answers, picks, invited, people }: 
   const [style, setStyle] = useState<Style>({ cabin: answers.travelCabin, stay: answers.travelStay, pace: answers.travelPace });
   const [vibes, setVibes] = useState<string[]>(answers.vibeTags ?? []);
   const [starting, setStarting] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
-  const save = async () => {
+  const save = async (): Promise<boolean> => {
+    const result = await settleSave(() => finishWelcomeForm(form.current ? new FormData(form.current) : new FormData()));
+    setError(result.error ?? null);
+    if (result.error) return false;
     setOpen(false);
-    await finishWelcomeForm(form.current ? new FormData(form.current) : new FormData());
+    return true;
   };
-  const close = () => void save().then(() => router.refresh());
+  const close = () => void save().then((saved) => saved && router.refresh());
 
   const left = at === 0 ? <Button type="button" variant="ghost" onClick={() => setAt(LAST)}>Skip for now</Button> : <Button type="button" variant="ghost" onClick={() => setAt(at - 1)}>Back</Button>;
   const right =
@@ -63,13 +68,14 @@ export function WelcomeModal({ me, currency, answers, picks, invited, people }: 
           <div hidden={at !== 2} className="step-in"><StyleStep style={style} onStyle={setStyle} /></div>
           <div hidden={at !== 3} className="step-in"><VibesStep vibes={vibes} onVibes={setVibes} /></div>
         </form>
+        {error ? <div className="mt-3"><ErrorText>{error}</ErrorText></div> : null}
         {at === LAST ? (
           <div className="step-in">
             <WhereFirst
               me={me}
               invited={invited}
-              onStart={(name) => void save().then(() => setStarting(name))}
-              onExplore={() => void save().then(() => router.push("/explore"))}
+              onStart={(name) => void save().then((saved) => saved && setStarting(name))}
+              onExplore={() => void save().then((saved) => saved && router.push("/explore"))}
               onOpen={close}
               beforeLink={save}
             />

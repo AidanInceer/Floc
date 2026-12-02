@@ -70,7 +70,6 @@ function UploadForm({ tripId, dayEventId, dayId, children }: { tripId: number; d
   return (
     <ActionForm
       action={upload}
-      keepAnswers
       errorClassName="px-5 pb-4"
       footer={
         <SheetFooter>

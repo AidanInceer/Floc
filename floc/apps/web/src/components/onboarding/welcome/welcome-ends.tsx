@@ -44,7 +44,7 @@ export function WhereFirst({ me, invited, onStart, onExplore, onOpen, beforeLink
   onStart: (name: string) => void;
   onExplore: () => void;
   onOpen: () => void;
-  beforeLink: () => Promise<void>;
+  beforeLink: () => Promise<boolean>;
 }) {
   const [name, setName] = useState("");
   const [pasting, setPasting] = useState(false);
