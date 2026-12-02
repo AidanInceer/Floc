@@ -90,7 +90,7 @@ async function due(channel: Channel, now: Date): Promise<PendingPush[]> {
   const stillWaiting = db
     .select({ id: notificationDelivery.notificationId })
     .from(notificationDelivery)
-    .where(and(waiting(channel, now), gte(notificationDelivery.lastModifiedAt, new Date(Date.now() - WAITING_WINDOW_MS))));
+    .where(and(waiting(channel, now), gte(notificationDelivery.lastModifiedAt, new Date(now.getTime() - WAITING_WINDOW_MS))));
   const rows = await notificationRows(
     and(
       inArray(notification.id, stillWaiting),

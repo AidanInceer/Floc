@@ -6,14 +6,14 @@ import { readInviteLink } from "@floc/core/people/welcome/link-join";
 
 import { Button, ErrorText, Field, Input } from "@/components/system/ui";
 
-export function LinkPaste({ before }: { before?: () => Promise<void> }) {
+export function LinkPaste({ before }: { before?: () => Promise<boolean | void> }) {
   const router = useRouter();
   const [text, setText] = useState("");
   const [wrong, setWrong] = useState(false);
   const open = async () => {
     const token = readInviteLink(text);
     if (!token) return setWrong(true);
-    await before?.();
+    if ((await before?.()) === false) return;
     router.push(`/invite/${token}`);
   };
   return (

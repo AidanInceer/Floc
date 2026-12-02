@@ -40,7 +40,7 @@ function AddToDaysForm({ tripId, documentId, kind, name, days, booking }: Props)
   const dayId = days.find((day) => day.date === date)?.id ?? days[0]?.id;
 
   return (
-    <ActionForm action={add} keepAnswers errorClassName="px-4 pb-3" footer={<SheetFooter><SubmitButton variant="primary">Add to Days</SubmitButton></SheetFooter>}>
+    <ActionForm action={add} errorClassName="px-4 pb-3" footer={<SheetFooter><SubmitButton variant="primary">Add to Days</SubmitButton></SheetFooter>}>
       <input type="hidden" name="kind" value={kind} />
       <div className="grid gap-4 px-4 py-4 min-[480px]:grid-cols-2">
         <Field label={kind === "hotel" ? "First night" : "Day"} className="min-[480px]:col-span-2">

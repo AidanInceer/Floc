@@ -80,7 +80,7 @@ export async function writeExpense(
     splits: SplitRow[];
   },
   room?: ExpenseRoom,
-): Promise<void> {
+): Promise<boolean> {
   const { tripId, expenseId, createdBy, fields, splits } = args;
   const { held, members } = room ?? (await readExpenseRoom(tripId, expenseId));
   if (held !== null) assertRoom("expenses", held);
@@ -96,8 +96,12 @@ export async function writeExpense(
   });
 
   if (expenseId !== undefined) {
+    if (!(await findLiveExpense(tripId, expenseId))) return false;
     await db.batch([
-      db.update(expense).set({ ...fields, ...touch() }).where(eq(expense.id, expenseId)),
+      db
+        .update(expense)
+        .set({ ...fields, ...touch() })
+        .where(and(eq(expense.id, expenseId), eq(expense.tripId, tripId), isNull(expense.deletedAt))),
       db
         .update(expenseSplit)
         .set({ deletedAt: new Date(), ...touch() })
@@ -105,7 +109,7 @@ export async function writeExpense(
       db.insert(expenseSplit).values(splitRows(expenseId)),
       ...groupedActivityWrites({ kind: "expense_changed", ...change(expenseId) }, members),
     ]);
-    return;
+    return true;
   }
 
   const newExpenseId = sql`(select max(${expense.id}) from ${expense} where ${expense.tripId} = ${tripId})`;
@@ -114,6 +118,7 @@ export async function writeExpense(
     db.insert(expenseSplit).values(splitRows(newExpenseId)),
     ...groupedActivityWrites({ kind: "expense_added", ...change(newExpenseId) }, members),
   ]);
+  return true;
 }
 
 export async function findLiveExpense(

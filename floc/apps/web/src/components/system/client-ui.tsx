@@ -17,9 +17,12 @@ import { usePathname, useSearchParams } from "next/navigation";
 
 import { Button, Card, ErrorText, busyMark, cx, iconButtonClass } from "./ui";
 import { CheckIcon, MoreIcon } from "./icons";
+import { saveError } from "@/lib/forms/save-result";
 import { stepIndex } from "@/lib/keyboard-nav";
 
 const SheetCloseContext = createContext<(() => void) | null>(null);
+
+const SheetSavedContext = createContext<(() => void) | null>(null);
 
 const FormPendingContext = createContext(false);
 
@@ -33,33 +36,34 @@ export function ActionForm({
   className,
   footer,
   errorClassName = "mt-2",
-  keepAnswers = false,
 }: {
   action: (formData: FormData) => Promise<{ error?: string } | void>;
   children: ReactNode;
   className?: string;
   footer?: ReactNode;
   errorClassName?: string;
-  keepAnswers?: boolean;
 }) {
   const [edited, setEdited] = useState(false);
+  const closeSheet = useContext(SheetSavedContext);
   const [state, formAction, pending] = useActionState(
     async (_previous: { error?: string }, formData: FormData) => {
       setEdited(false);
-      return (await action(formData)) ?? {};
+      const result = (await action(formData)) ?? {};
+      if (!saveError(result)) closeSheet?.();
+      return result;
     },
     {},
   );
 
   return (
     <form
-      action={keepAnswers ? undefined : formAction}
-      onSubmit={keepAnswers ? (event) => {
+      onSubmit={(event) => {
         event.preventDefault();
         const formData = new FormData(event.currentTarget);
         startTransition(() => formAction(formData));
-      } : undefined}
+      }}
       className={className}
+      data-reports-save=""
       onChange={() => setEdited(true)}
     >
       <FormPendingContext.Provider value={pending}>
@@ -73,6 +77,10 @@ export function ActionForm({
       </FormPendingContext.Provider>
     </form>
   );
+}
+
+export function FormPending({ pending, children }: { pending: boolean; children: ReactNode }) {
+  return <FormPendingContext.Provider value={pending}>{children}</FormPendingContext.Provider>;
 }
 
 export function useFormPending(): boolean {
@@ -108,6 +116,10 @@ export function SubmitButton({
       {busyMark(pending)}
     </Button>
   );
+}
+
+function reportsSave(target: EventTarget): boolean {
+  return target instanceof HTMLElement && "reportsSave" in target.dataset;
 }
 
 export function Sheet({
@@ -219,10 +231,12 @@ export function Sheet({
           </div>
           <div
             className={body === "padded" ? "p-4" : "scroll-thin flex min-h-0 flex-1 flex-col overflow-y-auto"}
-            onSubmit={(event) => { event.stopPropagation(); if (!keepOpenOnSubmit) setTimeout(close, 0); }}
+            onSubmit={(event) => { event.stopPropagation(); if (!keepOpenOnSubmit && !reportsSave(event.target)) setTimeout(close, 0); }}
           >
             <SheetCloseContext.Provider value={close}>
-              {open ? children : null}
+              <SheetSavedContext.Provider value={keepOpenOnSubmit ? null : close}>
+                {open ? children : null}
+              </SheetSavedContext.Provider>
             </SheetCloseContext.Provider>
           </div>
         </Card>

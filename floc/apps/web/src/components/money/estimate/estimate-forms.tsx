@@ -16,7 +16,7 @@ const moneyField = "font-mono";
 
 export function BudgetForm({ tripId, budget, currency }: { tripId: number; budget: number | null; currency: Currency }) {
   return (
-    <ActionForm action={saveBudgetForm.bind(null, tripId)} className="grid gap-4" keepAnswers>
+    <ActionForm action={saveBudgetForm.bind(null, tripId)} className="grid gap-4">
       <Field label={`For the whole trip, ${currency}`} hint="Only you see it.">
         <Input name="amount" inputMode="decimal" autoComplete="off" defaultValue={shown(budget, currency)} className={moneyField} />
       </Field>
@@ -29,7 +29,7 @@ export function BudgetForm({ tripId, budget, currency }: { tripId: number; budge
 
 export function NightsForm({ tripId, nights }: { tripId: number; nights: number }) {
   return (
-    <ActionForm action={saveNightsForm.bind(null, tripId)} className="grid gap-4" keepAnswers>
+    <ActionForm action={saveNightsForm.bind(null, tripId)} className="grid gap-4">
       <Field label="Nights" hint={`Now ${nights}.`}>
         <Input name="nights" type="number" min={1} max={365} className={moneyField} />
       </Field>
@@ -50,7 +50,7 @@ export async function HomeAirportForm({ suggested }: { suggested: string | null 
           <SubmitButton variant="secondary">Confirm</SubmitButton>
         </ActionForm>
       ) : null}
-      <ActionForm action={saveHomeAirportForm} keepAnswers>
+      <ActionForm action={saveHomeAirportForm}>
         <label htmlFor="budget-airport" className="typed mb-1 block">Home airport</label>
         <AirportField id="budget-airport" chosen={null} describedBy="budget-airport-hint" />
         <span id="budget-airport-hint" className="mt-1 block text-xs text-ink-faint">Kept on your profile.</span>

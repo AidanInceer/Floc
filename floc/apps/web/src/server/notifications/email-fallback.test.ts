@@ -70,7 +70,7 @@ describe("the email fallback", () => {
     await db.update(schema.trip).set({ startDate: "2026-09-20", endDate: "2026-09-22" }).where(eq(schema.trip.id, world.ours.id));
     await sendDueReminders(new Date("2026-09-13T09:00:00Z"));
     const { sent, send } = mailer();
-    await sendDueEmails(send, new Date(Date.now() + 365 * 86_400_000));
+    await sendDueEmails(send, minutes(11));
     const mine = sent.find((m) => m.to === `${world.member}@example.test`);
     expect(mine).toMatchObject({ subject: "Ours starts in a week", layout: "letter" });
     expect(mine?.rows).toBeUndefined();

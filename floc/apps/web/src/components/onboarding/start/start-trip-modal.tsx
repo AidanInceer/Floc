@@ -5,12 +5,13 @@ import { thisMonth, type IsoMonth } from "@floc/core/dates/availability";
 import { formatDateRange, nightsBetween, type IsoDate } from "@floc/core/dates/dates";
 import { countWord } from "@floc/core/text/count-word";
 import { pickRange, type DateRange } from "@floc/core/trip/start/pick-range";
-import { startDots, startSteps, type StartStep } from "@floc/core/trip/start/start-steps";
+import { START_PLACES_CAP, startDots, startSteps, type StartStep } from "@floc/core/trip/start/start-steps";
 
 import { createTrip } from "@/app/trips/actions";
 import { startTripFromPreset } from "@/app/explore/actions";
 import { StartCalendar } from "@/components/explore/copy/start-calendar";
 import { SubmitButton } from "@/components/system/client-ui";
+import { addPlace } from "@/lib/forms/save-result";
 import { GroupIcon } from "@/components/system/icons/account";
 import { NavGlyph } from "@/components/system/icons/nav";
 import { PinIcon } from "@/components/system/icons/onboarding";
@@ -96,6 +97,7 @@ export function StartTripModal({ open, onClose, me, people, seed = {}, listing =
   const [where, setWhere] = useState<boolean | null>(null);
   const [dates, setDates] = useState<boolean | null>(null);
   const [places, setPlaces] = useState<string[]>([]);
+  const [typedPlace, setTypedPlace] = useState("");
   const [range, setRange] = useState<DateRange>({ start: null, end: null });
   const [month, setMonth] = useState<IsoMonth>(thisMonth());
   const [picked, setPicked] = useState<string[]>(seed.along ?? []);
@@ -122,7 +124,7 @@ export function StartTripModal({ open, onClose, me, people, seed = {}, listing =
     where: () => (
       <>
         <StepHead title="Where to?" sub="One place, or a few in order." tile={<PinIcon size={20} />} tone="blue" />
-        <StartPlaces places={places} onChange={setPlaces} />
+        <StartPlaces places={places} onChange={setPlaces} text={typedPlace} onText={setTypedPlace} />
       </>
     ),
     dates: () => (
@@ -146,6 +148,13 @@ export function StartTripModal({ open, onClose, me, people, seed = {}, listing =
   };
 
   const last = i === steps.length - 1;
+  const next = () => {
+    if (step === "where") {
+      setPlaces(addPlace(places, typedPlace, START_PLACES_CAP));
+      setTypedPlace("");
+    }
+    setAt(i + 1);
+  };
   return (
     <StepModal
       open={open}
@@ -156,7 +165,7 @@ export function StartTripModal({ open, onClose, me, people, seed = {}, listing =
         <StepFoot
           left={<Button type="button" variant="ghost" onClick={() => (i === 0 ? onClose() : setAt(i - 1))}>{i === 0 ? "Cancel" : "Back"}</Button>}
           dots={startDots(steps, i)}
-          right={last ? <SubmitButton disabled={!name.trim()}>Create trip</SubmitButton> : <Button type="button" variant="primary" onClick={() => setAt(i + 1)}>Next</Button>}
+          right={last ? <SubmitButton disabled={!name.trim()}>Create trip</SubmitButton> : <Button type="button" variant="primary" onClick={next}>Next</Button>}
         />
       }
     >

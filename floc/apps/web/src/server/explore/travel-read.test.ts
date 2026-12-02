@@ -6,7 +6,7 @@ import { migrateTestDb, resetDb, seedScenario, type Scenario } from "@/test/db";
 import { updateProfileFields, ensureProfile } from "@/server/auth/profile";
 import { saveTravelStyle } from "@/server/auth/travel-style";
 import { loadTaste } from "@/server/explore/explore-finder";
-import { setTripSaved } from "@/server/explore/explore-saves";
+import { savedTripIds, setTripSaved } from "@/server/explore/explore-saves";
 import { loadPastTravel } from "@/server/explore/travel-read";
 import { LIMITS } from "@/server/limits";
 import { PRESET_TRIPS } from "@floc/core/trip/explore/preset-trips";
@@ -116,6 +116,14 @@ describe("what Floc reads of your past travel", () => {
     await setTripSaved(world.admin, PRESET_TRIPS[1]!.id, false);
     await setTripSaved(world.member, PRESET_TRIPS[2]!.id, true);
     expect((await loadPastTravel(world.admin)).saved).toEqual([PRESET_TRIPS[0]!.id]);
+  });
+
+  it("reads the saves in the order the saved list shows them, even when stamped at the same moment", async () => {
+    const stamp = new Date("2026-01-01");
+    await db.insert(schema.exploreSave).values(
+      [0, 1, 2].map((i) => ({ userId: world.admin, presetId: PRESET_TRIPS[i]!.id, lastModifiedAt: stamp })),
+    );
+    expect((await loadPastTravel(world.admin)).saved).toEqual(await savedTripIds(world.admin));
   });
 
   it("makes one database read", async () => {

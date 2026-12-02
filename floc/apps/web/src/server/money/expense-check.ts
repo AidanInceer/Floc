@@ -6,6 +6,8 @@ import { db } from "@/db";
 import { day, expense, expenseSplit } from "@/db/schema";
 import { expenseProblem, type ExpenseDraft } from "@floc/core/money/expense-rules";
 
+export const EXPENSE_GONE = "That expense no longer exists.";
+
 async function peopleOnExpense(tripId: number, expenseId: number): Promise<string[] | null> {
   const [live, splits] = await Promise.all([
     db
@@ -44,7 +46,7 @@ export async function expenseRefusal(args: {
     expenseId === undefined ? undefined : peopleOnExpense(tripId, expenseId),
     dayId === null ? true : Number.isInteger(dayId) && isTripDay(tripId, dayId),
   ]);
-  if (already === null) return "That expense no longer exists.";
+  if (already === null) return EXPENSE_GONE;
   if (!onTrip) return "That day is not on this trip.";
   return expenseProblem(args.draft, new Set([...args.memberIds, ...(already ?? [])]));
 }

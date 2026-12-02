@@ -133,7 +133,7 @@ async function getPackingKit(
   return { ...kit, items: bounded(items, "packingKitItems", `kit ${kit.id}`) };
 }
 
-export async function insertPackingKit(
+async function insertKitRow(
   ownerId: string,
   name: string,
 ): Promise<number | null> {
@@ -144,8 +144,38 @@ export async function insertPackingKit(
     .values({ ownerId, name })
     .returning({ id: packingKit.id })
     .get();
-  refresh({ kind: "packingKits" });
   return row.id;
+}
+
+export async function insertPackingKit(
+  ownerId: string,
+  name: string,
+): Promise<number | null> {
+  const id = await insertKitRow(ownerId, name);
+  if (id !== null) refresh({ kind: "packingKits" });
+  return id;
+}
+
+export async function insertPackingKitWithItems(
+  ownerId: string,
+  name: string,
+  items: KitItem[],
+): Promise<boolean> {
+  const kitId = await insertKitRow(ownerId, name);
+  if (kitId === null) return false;
+  const [first, ...rest] = items
+    .slice(0, LIMITS.packingKitItems)
+    .map((item) =>
+      db.insert(packingKitItem).values({
+        packingKitId: kitId,
+        label: item.label,
+        category: item.category,
+        quantity: item.quantity,
+      }),
+    );
+  if (first) await db.batch([first, ...rest]);
+  refresh({ kind: "packingKits" });
+  return true;
 }
 
 export async function renamePackingKit(
