@@ -4,7 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { contentSecurityPolicy, NONCE_HEADER } from "@/lib/http/csp";
 import { googleMapsConfig } from "@/lib/maps/google-maps-config";
 
-const SIGNED_IN_ONLY = /^\/(trips|trip|friends|profile|settings)(\/|$)/;
+const SIGNED_IN_ONLY = /^\/(trips|trip|friends|profile|settings|lists|inbox|bookings|connect)(\/|$)/;
 
 function signedFileLink(request: NextRequest): boolean {
   return (
