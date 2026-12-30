@@ -3,17 +3,17 @@ import { fresh, risers, wireChrome } from "./kit.js";
 import { wirePrice } from "./screens.js";
 import { chat } from "./a-chat.js";
 import { flight } from "./b-flight.js";
-import { play } from "./c-play.js";
-import { departures } from "./d-departures.js";
+import { islands } from "./e-world.js";
+import { suitcases } from "./f-case.js";
 
-const PAGES = { A: chat, B: flight, C: play, D: departures };
+const PAGES = { A: chat, B: flight, E: islands, F: suitcases };
 const app = document.getElementById("app");
 
 variants([
   { key: "A", name: "Out of the group chat" },
   { key: "B", name: "Follow the plane" },
-  { key: "C", name: "Plan one now" },
-  { key: "D", name: "Departures" },
+  { key: "E", name: "Little islands" },
+  { key: "F", name: "One suitcase" },
 ], (key) => {
   fresh();
   const page = PAGES[key];

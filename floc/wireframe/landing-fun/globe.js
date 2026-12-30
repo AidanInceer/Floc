@@ -1,147 +1,192 @@
 import { TRIPS } from "./maps.js";
 import { WORLD } from "./world.js";
-import { clamp, loop, mix, on, still } from "./kit.js";
+import { PLANE_D, clamp, loop, on, still } from "./kit.js";
 
 const RAD = Math.PI / 180;
-const wrap = (d) => (((d % 360) + 540) % 360) - 180;
-const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+const LONDON = { lat: 51.5, lng: -0.12 };
+const shortest = (d) => (((d % 360) + 540) % 360) - 180;
+const facing = (p) => ({ lng: p.lng - 18, lat: clamp(p.lat * 0.75 + 8, -50, 55) });
+const easeInOut = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+const css = (el, name) => getComputedStyle(el).getPropertyValue(name).trim();
+const unit = ({ lat, lng }) => [Math.cos(lat * RAD) * Math.cos(lng * RAD), Math.cos(lat * RAD) * Math.sin(lng * RAD), Math.sin(lat * RAD)];
+const RINGS = WORLD.map((r) => Array.from({ length: r.length / 2 }, (_, i) => [r[i * 2], r[i * 2 + 1]]));
 
-export function globe(canvas, { onPick }) {
-  const g = canvas.getContext("2d");
-  let W, H, R, cx, cy;
-  let lit = 0;
-  let drag = null;
-  let spin = 0;
-  let from = null;
-  let since = 0;
-  const mid = TRIPS.map((t) => {
-    const n = t.map.stops.length;
-    return { lat: t.map.stops.reduce((a, s) => a + s.lat, 0) / n, lng: t.map.stops.reduce((a, s) => a + s.lng, 0) / n };
+function greatCircle(a, b, n = 72) {
+  const [p, q] = [unit(a), unit(b)];
+  const w = Math.acos(clamp(p[0] * q[0] + p[1] * q[1] + p[2] * q[2], -1, 1));
+  return Array.from({ length: n + 1 }, (_, i) => {
+    const t = i / n;
+    const [s0, s1] = [Math.sin((1 - t) * w) / Math.sin(w), Math.sin(t * w) / Math.sin(w)];
+    const v = p.map((x, k) => s0 * x + s1 * q[k]);
+    return { lat: Math.asin(v[2]) / RAD, lng: Math.atan2(v[1], v[0]) / RAD };
   });
-  const aim = (i) => ({ lng: mid[i].lng, lat: mid[i].lat - 27 });
-  let view = { ...aim(0) };
-  const size = () => {
-    const k = Math.min(2, devicePixelRatio || 1);
-    W = canvas.clientWidth;
-    H = canvas.clientHeight;
-    canvas.width = W * k;
-    canvas.height = H * k;
-    g.setTransform(k, 0, 0, k, 0, 0);
-    R = clamp(W * 0.46, 300, 600);
-    cx = W / 2;
-    cy = R + 24;
-  };
-  const put = (lng, lat) => {
-    const l = (lng - view.lng) * RAD;
-    const f = lat * RAD;
-    const f0 = view.lat * RAD;
+}
+
+const PLACES = TRIPS.map((t) => ({ lat: t.map.stops[0].lat, lng: t.map.stops[0].lng }));
+const PATHS = PLACES.map((p) => greatCircle(LONDON, p));
+const flightMs = (p) => 880 + 11.2 * Math.hypot(shortest(p.lng - LONDON.lng) * Math.cos(((p.lat + LONDON.lat) / 2) * RAD), p.lat - LONDON.lat);
+
+function painter(canvas) {
+  const g = canvas.getContext("2d");
+  const plane = new Path2D(PLANE_D);
+  let [R, cx, cy, ink] = [0, 0, 0, {}];
+  const at = (view, p) => {
+    const [l, f, f0] = [(p.lng - view.lng) * RAD, p.lat * RAD, view.lat * RAD];
     const x = Math.cos(f) * Math.sin(l);
     const y = Math.cos(f0) * Math.sin(f) - Math.sin(f0) * Math.cos(f) * Math.cos(l);
-    const z = Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(l);
-    return [cx + x * R, cy - y * R, z];
+    return { x: cx + R * x, y: cy - R * y, z: Math.sin(f0) * Math.sin(f) + Math.cos(f0) * Math.cos(f) * Math.cos(l) };
   };
-  const draw = (trail) => {
-    const tone = { sea: css("--pen"), land: css("--pastel-green"), edge: css("--pastel-green-ink"), ink: css("--ink"), sheet: css("--sheet"), glow: css("--pastel-blue-edge"), pin: css("--pastel-yellow-edge") };
-    g.clearRect(0, 0, W, H);
-    g.fillStyle = tone.glow;
-    g.globalAlpha = 0.18;
-    g.beginPath(); g.arc(cx, cy, R + 20, 0, 7); g.fill();
-    g.globalAlpha = 1;
-    g.fillStyle = tone.sea;
-    g.beginPath(); g.arc(cx, cy, R, 0, 7); g.fill();
-    g.save();
-    g.clip();
-    g.strokeStyle = tone.glow;
-    g.globalAlpha = 0.25;
-    g.lineWidth = 1;
-    for (let lat = -60; lat <= 80; lat += 20) line(Array.from({ length: 73 }, (_, i) => put(i * 5 - 180, lat)));
-    for (let lng = -180; lng < 180; lng += 20) line(Array.from({ length: 33 }, (_, i) => put(lng, i * 5 - 80)));
-    g.globalAlpha = 1;
-    g.fillStyle = tone.land;
-    g.strokeStyle = tone.edge;
-    g.lineWidth = 0.6;
-    for (const ring of WORLD) {
-      let any = false;
-      const pts = [];
-      for (let i = 0; i < ring.length; i += 2) {
-        let [x, y, z] = put(ring[i], ring[i + 1]);
-        if (z > 0) any = true;
-        else { const m = Math.hypot(x - cx, y - cy) || 1; x = cx + ((x - cx) / m) * R * 1.01; y = cy + ((y - cy) / m) * R * 1.01; }
-        pts.push(x, y);
-      }
-      if (!any) continue;
-      g.beginPath();
-      for (let i = 0; i < pts.length; i += 2) g.lineTo(pts[i], pts[i + 1]);
-      g.closePath(); g.fill(); g.stroke();
-    }
-    TRIPS.forEach((t, i) => { if (i !== lit) dot(put(mid[i].lng, mid[i].lat), 6, tone.pin, tone.ink); });
-    const stops = TRIPS[lit].map.stops.map((s) => put(s.lng, s.lat));
-    const upto = trail * (stops.length - 1);
-    g.strokeStyle = tone.ink;
-    g.lineWidth = 3;
-    g.setLineDash([7, 5]);
-    g.beginPath();
-    stops.forEach(([x, y], i) => {
-      if (i > Math.ceil(upto)) return;
-      if (!i) return g.moveTo(x, y);
-      const k = clamp(upto - i + 1);
-      const p = stops[i - 1];
-      g.lineTo(mix(p[0], x, k), mix(p[1], y, k));
+  const ring = (view, pts) => {
+    let any = false;
+    const out = pts.map(([lng, lat]) => {
+      const q = at(view, { lng, lat });
+      if (q.z >= 0) { any = true; return q; }
+      const m = Math.hypot(q.x - cx, q.y - cy) || 1;
+      return { x: cx + ((q.x - cx) / m) * R, y: cy + ((q.y - cy) / m) * R };
     });
-    g.stroke();
-    g.setLineDash([]);
-    stops.forEach((p, i) => { if (i <= upto + 0.01) dot(p, 6.5, tone.ink, tone.sheet); });
-    g.restore();
-  };
-  const line = (pts) => {
+    if (!any) return;
     g.beginPath();
-    let up = false;
-    for (const [x, y, z] of pts) { if (z < 0) { up = false; continue; } if (up) g.lineTo(x, y); else g.moveTo(x, y); up = true; }
+    out.forEach((q) => g.lineTo(q.x, q.y));
+    g.closePath();
+    g.fill();
     g.stroke();
   };
-  const dot = ([x, y, z], r, fill, ring) => {
-    if (z < 0) return;
-    g.beginPath(); g.arc(x, y, r, 0, 7);
-    g.fillStyle = fill; g.fill();
-    g.strokeStyle = ring; g.lineWidth = 2; g.stroke();
+  const disc = (q, r, fill, line, width) => {
+    g.beginPath();
+    g.arc(q.x, q.y, r, 0, Math.PI * 2);
+    if (fill) { g.fillStyle = fill; g.fill(); }
+    if (line) { g.strokeStyle = line; g.lineWidth = width; g.stroke(); }
   };
-  size();
-  on(window, "resize", () => { size(); draw(1); });
-  on(canvas, "pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, view: { ...view } }; from = null; canvas.setPointerCapture(e.pointerId); });
+  return {
+    radius: () => R,
+    base(view) {
+      const k = Math.min(2, devicePixelRatio || 1);
+      const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+      if (canvas.width !== Math.round(w * k) || canvas.height !== Math.round(h * k)) [canvas.width, canvas.height] = [Math.round(w * k), Math.round(h * k)];
+      g.setTransform(k, 0, 0, k, 0, 0);
+      g.clearRect(0, 0, w, h);
+      [R, cx, cy] = [Math.max(0, Math.min(w, h) / 2 - 2), w / 2, h / 2];
+      ink = { pen: css(canvas, "--pen"), sheet: css(canvas, "--sheet"), sea: css(canvas, "--pastel-blue"), edge: css(canvas, "--pastel-blue-edge") };
+      disc({ x: cx, y: cy }, R, ink.sea);
+      g.fillStyle = ink.sheet;
+      g.strokeStyle = ink.edge;
+      g.lineWidth = 0.8;
+      RINGS.forEach((r) => ring(view, r));
+      disc({ x: cx, y: cy }, R, null, ink.edge, 1.5);
+    },
+    route(view, path, shown) {
+      g.setLineDash([5, 6]);
+      g.lineWidth = 1.8;
+      g.strokeStyle = ink.pen;
+      g.lineCap = "round";
+      g.beginPath();
+      let down = false;
+      for (const p of path.slice(0, Math.ceil(path.length * shown))) {
+        const q = at(view, p);
+        if (q.z < 0) down = false;
+        else if (down) g.lineTo(q.x, q.y);
+        else { g.moveTo(q.x, q.y); down = true; }
+      }
+      g.stroke();
+      g.setLineDash([]);
+    },
+    spot(view, p) {
+      const q = at(view, p);
+      if (q.z >= 0.05) disc(q, 2.6, ink.sheet, ink.pen, 1.2);
+    },
+    pin(view, p, r) {
+      const q = at(view, p);
+      if (q.z < 0.05) return;
+      disc(q, r + 3, ink.sheet);
+      disc(q, r, ink.pen, ink.pen, 1.5);
+    },
+    plane(view, path, shown, landing) {
+      const i = Math.max(1, Math.round((path.length - 1) * shown));
+      const [a, b] = [at(view, path[i - 1]), at(view, path[i])];
+      if (shown <= 0.01 || landing >= 1 || b.z < 0.05) return;
+      const k = 0.92 * (1 - 0.6 * landing);
+      g.save();
+      g.globalAlpha = 1 - landing;
+      g.translate(b.x, b.y);
+      g.rotate(Math.atan2(b.y - a.y, b.x - a.x));
+      g.scale(k, k);
+      g.translate(-12, -12);
+      g.lineJoin = "round";
+      g.lineWidth = 3;
+      g.strokeStyle = ink.sheet;
+      g.stroke(plane);
+      g.fillStyle = ink.pen;
+      g.fill(plane);
+      g.restore();
+    },
+  };
+}
+
+export function globe(canvas, { onPick }) {
+  const paint = painter(canvas);
+  let view = facing(PLACES[0]);
+  let [lit, coast, rest, takeoff] = [0, 0, 0, 0];
+  let [drag, move, clock] = [null, null, 0];
+  const draw = () => {
+    const u = still() ? 1 : takeoff ? clamp((clock - takeoff) / flightMs(PLACES[lit])) : 0;
+    paint.base(view);
+    if (u) paint.route(view, PATHS[lit], easeInOut(u));
+    PLACES.forEach((p, i) => i !== lit && paint.spot(view, p));
+    paint.pin(view, LONDON, 4);
+    paint.pin(view, PLACES[lit], 7);
+    if (u) paint.plane(view, PATHS[lit], easeInOut(u), clamp(u * 10 - 9));
+  };
+  const show = (i, byHand = true) => {
+    [lit, rest, coast, takeoff] = [i, byHand ? -4000 : 0, 0, 0];
+    const to = facing(PLACES[i]);
+    if (still()) view = to;
+    else move = { from: { ...view }, by: { lng: shortest(to.lng - view.lng), lat: to.lat - view.lat }, t0: clock };
+    onPick(i);
+    draw();
+  };
+  const nearest = () => PLACES.reduce((best, p, i) => {
+    const far = (q) => { const f = facing(q); return Math.hypot(shortest(f.lng - view.lng) * Math.cos(view.lat * RAD), f.lat - view.lat); };
+    return far(p) < far(PLACES[best]) ? i : best;
+  }, 0);
+  on(canvas, "pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, lx: e.clientX, lt: performance.now(), ...view }; move = null; coast = 0; takeoff = 0; canvas.setPointerCapture(e.pointerId); });
   on(canvas, "pointermove", (e) => {
     if (!drag) return;
-    const was = view.lng;
-    view = { lng: drag.view.lng - ((e.clientX - drag.x) / R) * 57, lat: clamp(drag.view.lat + ((e.clientY - drag.y) / R) * 57, -75, 60) };
-    spin = wrap(view.lng - was);
-    if (still()) draw(1);
+    const k = 70 / paint.radius();
+    view = { lng: drag.lng - (e.clientX - drag.x) * k, lat: clamp(drag.lat + (e.clientY - drag.y) * k, -70, 70) };
+    const now = performance.now();
+    if (now > drag.lt) coast = coast * 0.6 + ((-(e.clientX - drag.lx) * k) / (now - drag.lt)) * 0.4;
+    drag.lx = e.clientX;
+    drag.lt = now;
+    if (still()) draw();
   });
-  const drop = () => { if (drag) { drag = null; since = 0; } };
+  const drop = () => {
+    if (!drag) return;
+    coast = performance.now() - drag.lt > 80 || still() ? 0 : clamp(coast, -0.9, 0.9);
+    drag = null;
+    if (Math.abs(coast) < 0.04) show(nearest());
+  };
   on(canvas, "pointerup", drop);
   on(canvas, "pointercancel", drop);
-  const show = (i) => {
-    lit = i;
-    since = 0;
-    spin = 0;
-    from = { ...view };
-    if (still()) { view = aim(i); from = null; draw(1); }
-    onPick(i);
-  };
-  draw(1);
-  if (!still()) loop(canvas, (_, dt) => {
-    if (!drag) since += dt;
-    if (from) {
-      const t = clamp(since / 1.5);
-      const k = t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2;
-      const to = aim(lit);
-      view = { lng: from.lng + wrap(to.lng - from.lng) * k, lat: mix(from.lat, to.lat, k) };
-      if (t === 1) from = null;
+  new ResizeObserver(draw).observe(canvas);
+  loop(canvas, (now, dt) => {
+    clock = now;
+    if (still()) return;
+    if (coast) {
+      view.lng += coast * dt * 1000;
+      coast *= 0.94 ** (dt * 62);
+      if (Math.abs(coast) < 0.02) show(nearest());
+    } else if (move) {
+      const u = clamp((now - move.t0) / 1500);
+      const e = easeInOut(u);
+      view = { lng: move.from.lng + move.by.lng * e, lat: move.from.lat + move.by.lat * e };
+      if (u > 0.75 && !takeoff) takeoff = now;
+      if (u === 1) move = null;
     } else if (!drag) {
-      view.lng += spin;
-      spin *= 0.94;
-      if (since > 7) show((lit + 1) % TRIPS.length);
+      rest += dt * 1000;
+      if (rest > 6500) show((lit + 1) % PLACES.length, false);
     }
-    draw(clamp((since - 1.2) / 2));
+    draw();
   });
-  onPick(0);
+  show(0, false);
   return { show };
 }
