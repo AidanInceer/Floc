@@ -127,6 +127,7 @@ export function globe(canvas, { onPick }) {
   let view = facing(PLACES[0]);
   let [lit, coast, rest, takeoff] = [0, 0, 0, 0];
   let [drag, move, clock] = [null, null, 0];
+  let held = false;
   const draw = () => {
     const u = still() ? 1 : takeoff ? clamp((clock - takeoff) / flightMs(PLACES[lit])) : 0;
     paint.base(view);
@@ -183,10 +184,10 @@ export function globe(canvas, { onPick }) {
       if (u === 1) move = null;
     } else if (!drag) {
       rest += dt * 1000;
-      if (rest > 6500) show((lit + 1) % PLACES.length, false);
+      if (rest > 6500 && !held) show((lit + 1) % PLACES.length, false);
     }
     draw();
   });
   show(0, false);
-  return { show };
+  return { show, hold: () => (held = !held) };
 }

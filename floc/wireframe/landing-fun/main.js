@@ -1,27 +1,38 @@
 import { variants } from "/_house/switcher.js";
-import { fresh, risers, wireChrome } from "./kit.js";
-import { wirePrice } from "./screens.js";
-import { chat } from "./a-chat.js";
-import { flight } from "./b-flight.js";
-import { islands } from "./e-world.js";
-import { suitcases } from "./f-case.js";
+import { $, fresh, pauseBead, wirePause } from "./kit.js";
+import { head } from "./live.js";
+import { typeHeadline } from "./headline.js";
+import { closing, pocket, shoreDown, top, tourBand, wireBorrow, wireClosing, wirePocket, wireTour } from "./sections.js";
+import { askDoors, askList, proBand, wireAskDoors, wireAskList, wirePro } from "./offer.js";
+import { mapHero } from "./hero-map.js";
+import { orbitHero } from "./hero-orbit.js";
+import { dealHero } from "./hero-deal.js";
+import { tilesHero } from "./hero-tiles.js";
+import { layersHero } from "./hero-layers.js";
 
-const PAGES = { A: chat, B: flight, E: islands, F: suitcases };
+const PAGES = {
+  A: { name: "Fold-out map", hero: mapHero, doors: false },
+  B: { name: "Trip in orbit", hero: orbitHero, doors: true },
+  C: { name: "Dealt cards", hero: dealHero, doors: false },
+  D: { name: "Falling tiles", hero: tilesHero, doors: true },
+  E: { name: "Trip in layers", hero: layersHero, doors: false },
+};
 const app = document.getElementById("app");
 
-variants([
-  { key: "A", name: "Out of the group chat" },
-  { key: "B", name: "Follow the plane" },
-  { key: "E", name: "Little islands" },
-  { key: "F", name: "One suitcase" },
-], (key) => {
+variants(Object.entries(PAGES).map(([key, { name }]) => ({ key, name })), (key) => {
   fresh();
-  const page = PAGES[key];
+  const { hero, doors } = PAGES[key];
   app.className = `v-${key.toLowerCase()}`;
-  app.innerHTML = page.html();
+  app.innerHTML = `${top(pauseBead())}<main id="top"><div class="hero-band bg-sheet${hero.side ? " is-side" : ""}"><div class="hero-copy">${head}</div>${hero.html()}</div>${shoreDown}${tourBand}${proBand()}${doors ? askDoors : askList}${pocket}</main>${closing}`;
   window.scrollTo({ top: 0, behavior: "instant" });
-  wireChrome();
-  wirePrice(app);
-  page.wire(app);
-  risers(app);
+  wirePause();
+  typeHeadline(app);
+  hero.wire(app);
+  wireTour(app);
+  wireBorrow(app);
+  wirePro(app);
+  (doors ? wireAskDoors : wireAskList)(app);
+  wirePocket(app);
+  wireClosing(app);
+  $("#top", app).dataset.ready = "";
 });

@@ -38,6 +38,7 @@ The rules a screen must pass before you call it done, on web, phone and in a moc
   - A top pick on Explore has no mark on a tile or a phone row (Aidan, #177). The sort that brings the picks first is still the sun (#624), shown only to someone with no match; with a match, best match first (the dial) takes its place (Aidan, #177).
 - Light and dark use the same token names. No `dark:` variant, no hex literal ✓. Values live in `@floc/core/design/tokens`. The theme choice lives in `localStorage`, never in a column.
 - The wordmark is **floc.** with a pen-blue dot, drawn only by `components/system/wordmark.tsx` and, for share cards, `components/system/og-card.tsx`. Share cards use the image renderer's default face: it cannot read our `.woff2` files, and a card must always render (rule 11).
+- 3D on the home page is Floc's own flat things turned in space: cards, maps, tiles, phones. Exact token colours, unlit. Never lit models, figurines or clay shapes. Only the hero is a 3D scene; the sections below it keep their layout and move a little more (Aidan, `landing-fun`).
 - An outside UI library only where building it would take months, and only if it takes our tokens, type and no-emoji rules.
 
 ## Shape, depth and motion

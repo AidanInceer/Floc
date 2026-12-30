@@ -31,10 +31,6 @@ const PATHS = {
 };
 export const ico = (name, size = 13) => `<svg class="ico" width="${size}" height="${size}" viewBox="0 0 14 14" aria-hidden="true">${PATHS[name]}</svg>`;
 export const PLANE_D = "M23 12c0-1-1-1.4-2-1.4h-6L9.5 3h-2l3 7.6H5L3.2 8H1.6l1 4-1 4h1.6L5 13.4h5.5l-3 7.6h2l5.5-7.6h6c1 0 2-.4 2-1.4Z";
-export const plane = (cls = "") => `<svg class="plane ${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PLANE_D}"/></svg>`;
-const initials = (n) => { const w = n.split(" "); return w.length > 1 ? w[0][0] + w[1][0] : n.slice(0, 2); };
-export const face = (p, size = 24) => `<span class="face who-${p.tone}" style="--f:${size}px" title="${p.name}">${initials(p.name)}</span>`;
-export const faces = (list, size = 24) => `<span class="faces">${list.map((p) => face(p, size)).join("")}</span>`;
 export const $ = (sel, root = document) => root.querySelector(sel);
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
 export const clamp = (v, lo = 0, hi = 1) => Math.min(hi, Math.max(lo, v));
@@ -52,7 +48,7 @@ export function fresh() {
   bag.abort();
   bag = new AbortController();
   delete root.dataset.paused;
-  root.toggleAttribute("data-still", still());
+  if (still()) root.dataset.motion = "still"; else delete root.dataset.motion;
 }
 const cleanup = (fn) => bag.signal.addEventListener("abort", fn);
 export const on = (el, type, fn, options = {}) => el.addEventListener(type, fn, { ...options, signal: bag.signal });
@@ -115,23 +111,8 @@ export function risers(scope = document) {
   once($$("[data-in]", scope), (el) => el.classList.add("in"), 0.22);
 }
 
-export const cta = (label = "Start a trip — free", cls = "") => `<a class="b b-main ${cls}" href="#start" data-start>${label}</a>`;
-export const ghost = (label = "See example trips", href = "#borrow") => `<a class="b" href="${href}">${label}</a>`;
-
-export const wordmark = '<span class="mark"><svg viewBox="0 0 28 22" aria-hidden="true"><path d="M3.4 16.5 7 12.9 10.6 16.5M10.4 10 14 6.4 17.6 10M17.4 16.5 21 12.9 24.6 16.5"/></svg><span>floc<i>.</i></span></span>';
-export const header = () => `
-  <header class="top"><div class="beads">
-    <a class="bead" href="#top" aria-label="Floc home">${wordmark}</a>
-    <nav class="bead" aria-label="Browse"><a class="bead-link" href="#borrow">${ico("local")}<span>Explore</span></a></nav>
-    <div class="bead"><a class="b b-bare" href="#start">Sign in</a><a class="b b-main" href="#start">Sign up</a></div>
-    <button class="bead bead-pause" type="button" data-pause aria-pressed="false" aria-label="Pause animations" title="Pause animations">${ico("pause")}</button>
-  </div></header>`;
-export const footer = () => `
-  <footer class="foot"><a href="#top" aria-label="Floc home">${wordmark}</a>
-    <nav aria-label="Legal">${["Privacy policy", "Cookie policy", "Terms of use", "Legal notice", "Contact", "Sitemap"].map((l) => `<a href="#top">${l}</a>`).join("")}</nav>
-    <span class="uk"><svg viewBox="0 0 16 8" aria-hidden="true"><path class="uk-a" d="M0 0h16v8H0z"/><path class="uk-b" d="m0 0 16 8M16 0 0 8M8 0v8M0 4h16"/><path class="uk-c" d="M8 0v8M0 4h16"/></svg>UK</span>
-  </footer>`;
-export function wireChrome() {
+export const pauseBead = () => `<button class="pause-bead" type="button" data-pause aria-pressed="false" aria-label="Pause animations" title="Pause animations">${ico("pause")}</button>`;
+export function wirePause() {
   const b = $("[data-pause]");
   b.hidden = still();
   on(b, "click", () => {
@@ -144,6 +125,19 @@ export function wireChrome() {
   });
 }
 
+export function pointer(el, fn) {
+  const at = { x: 0, y: 0, tx: 0, ty: 0 };
+  on(window, "pointermove", (e) => { if (e.pointerType === "mouse") [at.tx, at.ty] = [e.clientX / innerWidth - 0.5, e.clientY / innerHeight - 0.5]; });
+  loop(el, (clock, dt) => {
+    const k = clamp(dt * 4);
+    at.x = mix(at.x, at.tx, k);
+    at.y = mix(at.y, at.ty, k);
+    fn(at, clock, dt);
+  });
+}
+export const smooth = (t) => { const u = clamp(t); return u * u * (3 - 2 * u); };
+export const inOut = (t) => { const u = clamp(t); return u < 0.5 ? 4 * u ** 3 : 1 - (-2 * u + 2) ** 3 / 2; };
+
 export function routePath(stops, bend = 0.16) {
   return stops.map((s, i) => {
     if (!i) return `M${s.x} ${s.y}`;
@@ -155,42 +149,8 @@ export function routePath(stops, bend = 0.16) {
 }
 const spread = (stops) => stops.filter((s, i) => stops.findIndex((o) => Math.hypot(o.x - s.x, o.y - s.y) < 17) === i);
 export const routeMap = (map, { tone = "blue", label = "", crop = "0 0 400 300" } = {}) => `
-  <svg class="map t-${tone}" viewBox="${crop}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">
+  <svg class="map map-${tone}" viewBox="${crop}" preserveAspectRatio="xMidYMid slice" role="img" aria-label="${label}">
     <path class="map-near" d="${map.near}"/><path class="map-home" d="${map.home}"/>
     <path class="map-line-bg" d="${routePath(map.stops)}"/><path class="map-line" pathLength="1" d="${routePath(map.stops)}"/>
     ${spread(map.stops).map((s) => `<g class="map-pin" style="--i:${map.stops.indexOf(s)}" transform="translate(${s.x} ${s.y})"><g><circle r="9"/><text y="3.6">${map.stops.indexOf(s) + 1}</text></g></g>`).join("")}
   </svg>`;
-
-export function confetti(host, x, y, count = 46) {
-  if (still()) return;
-  const layer = document.createElement("div");
-  layer.className = "confetti";
-  host.append(layer);
-  const tones = ["blue", "yellow", "green", "red"];
-  const bits = Array.from({ length: count }, (_, i) => {
-    const el = document.createElement("i");
-    el.className = `t-${tones[i % 4]}`;
-    layer.append(el);
-    const a = -Math.PI / 2 + (Math.random() - 0.5) * 2.4;
-    const v = 320 + Math.random() * 420;
-    return { el, x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: Math.random() * 360, vr: (Math.random() - 0.5) * 700 };
-  });
-  let last = performance.now();
-  let life = 0;
-  const tick = (now) => {
-    const dt = Math.min(0.04, (now - last) / 1000);
-    last = now;
-    if (!paused()) life += dt;
-    if (!paused()) for (const b of bits) {
-      b.vy += 900 * dt;
-      b.vx *= 0.985;
-      b.x += b.vx * dt;
-      b.y += b.vy * dt;
-      b.r += b.vr * dt;
-      b.el.style.transform = `translate(${b.x}px,${b.y}px) rotate(${b.r}deg) scaleY(${Math.cos(b.r / 40)})`;
-    }
-    layer.style.opacity = String(clamp((2.4 - life) / 0.6));
-    if (life < 2.4 && layer.isConnected) requestAnimationFrame(tick); else layer.remove();
-  };
-  requestAnimationFrame(tick);
-}
