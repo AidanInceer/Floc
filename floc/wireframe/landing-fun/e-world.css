@@ -40,6 +40,7 @@
   .e-hero .acts .b { flex: 1; padding: 0 10px; }
   .e-stage { z-index: 3; height: 46svh; min-height: 330px; background: var(--sea); }
   .e-stage::after { content: ""; position: absolute; inset: auto 0 0; height: 18px; background: linear-gradient(transparent, var(--sea)); }
+  .e-stage::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 70px; background: linear-gradient(var(--sea), transparent); }
   .e-path { z-index: 1; margin-top: 0; }
   .e-first { height: 24px; min-height: 0; }
   .e-stop { min-height: 0; padding: 12px 0 64px; }
